@@ -55,9 +55,10 @@ public class MigrationsTests(SqlServerFixture sqlServer)
         var lotes = Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase)
             .Where(lote => !string.IsNullOrWhiteSpace(lote));
 
+        await using var comando = conexao.CreateCommand();
         foreach (var lote in lotes)
         {
-            await using var comando = new SqlCommand(lote, conexao);
+            comando.CommandText = lote;
             await comando.ExecuteNonQueryAsync();
         }
     }
