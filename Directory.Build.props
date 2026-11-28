@@ -1,9 +1,10 @@
 <Project>
+  <!-- Vale para todos os projetos da solução. Não repita estas propriedades nos .csproj. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- TreatWarningsAsErrors e Directory.Packages.props: card E01-01 -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 </Project>
