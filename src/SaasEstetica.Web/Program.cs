@@ -6,6 +6,7 @@ using SaasEstetica.Application.Acesso;
 using SaasEstetica.Application.Tenancy;
 using SaasEstetica.Infrastructure;
 using SaasEstetica.Web.Acesso;
+using SaasEstetica.Web.Autorizacao;
 using SaasEstetica.Web.Configuracao;
 using SaasEstetica.Web.Tenancy;
 
@@ -22,6 +23,7 @@ builder.Services.AddScoped<TenantDaRequisicao>();
 builder.Services.AddScoped<ITenantContext>(provider => provider.GetRequiredService<TenantDaRequisicao>());
 builder.Services.AddScoped<IAcessoDaPlataforma>(provider => provider.GetRequiredService<TenantDaRequisicao>());
 builder.Services.AddScoped<IEnderecosDoProduto, EnderecosDoProduto>();
+builder.Services.AddPoliticasDeAcesso();
 
 // Login da equipe (spec 040): cookie do Identity. O painel não sabe o estabelecimento antes do login,
 // por isso quem não entrou vai para /entrar, que pergunta o endereço.

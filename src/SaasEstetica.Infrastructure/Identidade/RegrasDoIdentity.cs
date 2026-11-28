@@ -16,7 +16,7 @@ internal sealed class SenhaDiferenteDoEmail : IPasswordValidator<Usuario>
             : IdentityResult.Success);
 }
 
-/// <summary>Acrescenta a claim tenant_id, que o painel usa para descobrir o estabelecimento.</summary>
+/// <summary>Acrescenta a claim tenant_id (o painel descobre o estabelecimento por ela) e a claim de papel (as políticas usam).</summary>
 internal sealed class ClaimsDoUsuario(UserManager<Usuario> usuarios, IOptions<IdentityOptions> opcoes)
     : UserClaimsPrincipalFactory<Usuario>(usuarios, opcoes)
 {
@@ -24,6 +24,7 @@ internal sealed class ClaimsDoUsuario(UserManager<Usuario> usuarios, IOptions<Id
     {
         var identidade = await base.GenerateClaimsAsync(user);
         identidade.AddClaim(new Claim(ClaimsDoTenant.TenantId, user.TenantId.ToString()));
+        identidade.AddClaim(new Claim(identidade.RoleClaimType, user.Papel.ToString()));
         return identidade;
     }
 }

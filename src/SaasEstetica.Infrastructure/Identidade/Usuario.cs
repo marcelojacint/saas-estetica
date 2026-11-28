@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using SaasEstetica.Application.Acesso;
 using SaasEstetica.Domain;
 
 namespace SaasEstetica.Infrastructure.Identidade;
@@ -10,8 +11,9 @@ namespace SaasEstetica.Infrastructure.Identidade;
 /// </summary>
 public sealed class Usuario : IdentityUser<Guid>, ITenantOwned
 {
-    public Usuario(string email)
+    public Usuario(string email, Papel papel)
     {
+        Papel = papel;
         Id = Guid.CreateVersion7();
         UserName = email;
         Email = email;
@@ -20,6 +22,9 @@ public sealed class Usuario : IdentityUser<Guid>, ITenantOwned
     }
 
     public Guid TenantId { get; private set; }
+
+    /// <summary>Papel no estabelecimento; vira a claim de papel no login (docs/permissoes.md).</summary>
+    public Papel Papel { get; private set; }
 }
 
 // Tabelas auxiliares do Identity, também isoladas por tenant.

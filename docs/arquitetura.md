@@ -152,7 +152,7 @@ Casos de uso gravam `MensagensPendentes` na mesma transação da operação. Um 
 
 ## 8. Segurança
 - ASP.NET Core Identity com usuário por tenant, lockout, confirmação de e-mail e 2FA opcional.
-- Autorização por políticas (`PodeGerenciarEquipe`, `PodeVerFinanceiro`…) em vez de checar papel solto.
+- Autorização por políticas nomeadas, nunca por papel solto: a matriz de papéis e políticas está em [`permissoes.md`](permissoes.md) e vem de `Politicas.Matriz` (Web). Cada conta tem um papel por estabelecimento, que vira claim no login.
 - Antiforgery em todos os POSTs, rate limiting (`Microsoft.AspNetCore.RateLimiting`) no agendamento público e no login, cabeçalhos de segurança (CSP, HSTS).
 - Segredos no Azure Key Vault ou nos secrets do ambiente, nunca no repositório.
 - CodeQL e revisão de dependências no CI (ver `.github/workflows`).

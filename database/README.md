@@ -34,6 +34,10 @@ O teste `Migrations_deixam_toda_tabela_com_TenantId_na_politica` falha se faltar
 
 A função `fn_PredicadoTenant` não pode ser alterada enquanto a política existir. Uma versão nova dela vem num `.v2`, numa migration que faz `DROP SECURITY POLICY seguranca.PoliticaTenant` antes e chama o `sp_AtualizarPoliticaTenant` depois.
 
+## Coluna nova em tabela que já tem dados
+
+Um `UPDATE` dentro da migration não enxerga as linhas das tabelas com `TenantId`: a migration roda sem tenant na sessão e a RLS esconde tudo. Para preencher uma coluna nova, use o `defaultValue` da própria criação (o SQL Server preenche as linhas existentes sem passar pela RLS) e, se o valor padrão não fizer sentido depois, tire o `DEFAULT` em seguida, como na migration `Papeis`.
+
 ## Regras dos arquivos
 
 - Um objeto por arquivo, com o nome do objeto: `procedures/sp_ReservarHorario.sql`.
