@@ -57,6 +57,7 @@ Motivo: LGPD, mover tenants entre bancos sem colisão e evitar overbooking por c
 ## Restrições de segurança e de produto
 
 - ASP.NET Core MVC (.NET 10), EF Core 10 e SQL Server. Trocar algo desta lista pede um ADR.
+- Autorização por políticas nomeadas da matriz em `docs/permissoes.md`; nada de checagem solta de papel.
 - OWASP Top 10: HTTPS, cookies `Secure`/`HttpOnly`/`SameSite`, antiforgery em todo formulário,
   limite de tentativas no login e nas páginas públicas.
 - Textos de tela em pt-BR, revisados com a skill de humanização. Telas seguem o `DESIGN.md` e o
@@ -80,4 +81,4 @@ do produto. Mudanças nesta constituição entram por PR, junto com o `AGENTS.md
 estiver lá, e seguem versionamento semântico: MAJOR quando um princípio sai ou muda de sentido, MINOR
 quando um princípio ou seção entra, PATCH para redação.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 1.2.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28

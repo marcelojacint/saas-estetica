@@ -29,6 +29,7 @@ SaaS multitenant de agendamento e gestão para estéticas. Produto: [`docs/PRD.m
 ## Convenções
 - Linguagem do domínio em português (`Agendamento`, `Profissional`, `Servico`); sufixos técnicos do .NET (`Repository`, `Controller`, `Options`).
 - Controllers finos: recebem, chamam o caso de uso e mapeiam o `Resultado` para a view.
+- Autorização por política: `[Authorize(Policy = Politicas.X)]`, com a matriz em `docs/permissoes.md`. Nunca `[Authorize(Roles = ...)]` nem `User.IsInRole` solto.
 - Um caso de uso por classe na Application (`CriarAgendamento`, `CancelarAgendamento`).
 - Textos visíveis para o usuário em pt-BR, revisados com a skill de humanização. Telas novas seguem o `DESIGN.md` e passam pela skill de design.
 
