@@ -15,9 +15,6 @@ namespace SaasEstetica.Infrastructure.Persistencia.Interceptadores;
 /// </summary>
 public sealed partial class TenantInterceptor : SaveChangesInterceptor
 {
-    /// <summary>Categoria dos logs de segurança, para filtrar e alertar.</summary>
-    public const string CategoriaDoLog = "SaasEstetica.Seguranca";
-
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
         Conferir(eventData.Context);
@@ -68,13 +65,13 @@ public sealed partial class TenantInterceptor : SaveChangesInterceptor
     private static ViolacaoDeIsolamentoException Violacao(DbContext contexto, EntityEntry<ITenantOwned> entrada, Guid? tenantAtual, string motivo)
     {
         // Só ids e o tipo da entidade: nada de dado pessoal no log (AGENTS.md, regra 6).
-        var log = contexto.GetService<ILoggerFactory>().CreateLogger(CategoriaDoLog);
+        var log = contexto.GetService<ILoggerFactory>().CreateLogger(LogDeSeguranca.Categoria);
         var entidadeId = (entrada.Entity as Entidade)?.Id;
         RegistrarViolacao(log, motivo, entrada.Metadata.ClrType.Name, entidadeId, tenantAtual, entrada.Property(e => e.TenantId).OriginalValue);
         return new ViolacaoDeIsolamentoException($"Violação de isolamento de tenant: {motivo}.");
     }
 
-    [LoggerMessage(EventId = 1001, Level = LogLevel.Error,
+    [LoggerMessage(EventId = LogDeSeguranca.ViolacaoDeIsolamento, Level = LogLevel.Error,
         Message = "Violação de isolamento de tenant: {Motivo}. Entidade {Entidade} {EntidadeId}; tenant atual {TenantAtual}; tenant do registro {TenantDoRegistro}")]
     private static partial void RegistrarViolacao(ILogger log, string motivo, string entidade, Guid? entidadeId, Guid? tenantAtual, Guid tenantDoRegistro);
 }

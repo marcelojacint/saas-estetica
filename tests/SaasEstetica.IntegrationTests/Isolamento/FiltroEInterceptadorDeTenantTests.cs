@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SaasEstetica.Application.Tenancy;
 using SaasEstetica.Infrastructure;
-using SaasEstetica.Infrastructure.Persistencia.Interceptadores;
 using SaasEstetica.IntegrationTests.Infraestrutura;
 using SaasEstetica.IntegrationTests.Persistencia;
 
@@ -84,7 +83,7 @@ public class FiltroEInterceptadorDeTenantTests(SqlServerFixture sqlServer) : IAs
         await Assert.ThrowsAsync<ViolacaoDeIsolamentoException>(() => comoA.SaveChangesAsync());
         Assert.Equal("do B", await Sql.Escalar(_banco, $"SELECT Descricao FROM RegistrosDoTenant WHERE Id = '{doB.Id}'"));
         Assert.Contains(LogsDeTeste.Registros, l =>
-            l.Categoria == TenantInterceptor.CategoriaDoLog && l.Nivel == LogLevel.Error && l.Mensagem.Contains(doB.Id.ToString()));
+            l.Categoria == LogDeSeguranca.Categoria && l.Nivel == LogLevel.Error && l.Mensagem.Contains(doB.Id.ToString()));
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using SaasEstetica.Application.Tenancy;
@@ -7,7 +8,7 @@ namespace SaasEstetica.Web.Tenancy;
 
 /// <summary>
 /// Descobre o tenant de cada requisição antes da action. Área pública: pelo slug da URL. Painel: pela
-/// claim tenant_id. Plataforma e páginas fora das áreas: nenhum.
+/// claim tenant_id. Plataforma e páginas fora das áreas: nenhum (a Plataforma pode pedir acesso a todos).
 /// </summary>
 public sealed class ResolucaoDeTenantFilter(ICatalogoDeTenants catalogo, TenantDaRequisicao tenantDaRequisicao) : IAsyncResourceFilter
 {
@@ -18,6 +19,7 @@ public sealed class ResolucaoDeTenantFilter(ICatalogoDeTenants catalogo, TenantD
         {
             AreasDoSite.Publico => await PeloSlug(contexto),
             AreasDoSite.Painel => await PelaClaim(contexto),
+            AreasDoSite.Plataforma => NaAreaDaPlataforma(contexto),
             _ => null,
         };
 
@@ -42,6 +44,13 @@ public sealed class ResolucaoDeTenantFilter(ICatalogoDeTenants catalogo, TenantD
             return new ViewResult { ViewName = "EstabelecimentoIndisponivel" };
 
         tenantDaRequisicao.Definir(tenant);
+        return null;
+    }
+
+    // Sem tenant. A requisição só ganha o direito de pedir o acesso a todos os tenants (IAcessoDaPlataforma).
+    private IActionResult? NaAreaDaPlataforma(ResourceExecutingContext contexto)
+    {
+        tenantDaRequisicao.EntrarNaAreaDaPlataforma(contexto.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
         return null;
     }
 

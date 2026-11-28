@@ -25,6 +25,9 @@ public class SaasEsteticaDbContext : DbContext
     /// <summary>Tenant da requisição, ou nenhum. O TenantInterceptor confere as gravações contra ele.</summary>
     internal Guid? TenantIdAtual => _tenant.Atual?.Id;
 
+    /// <summary>A Plataforma pediu acesso a todos os tenants. O SessaoDoTenantInterceptor leva isso para a sessão do banco.</summary>
+    internal bool AcessoDaPlataforma => _tenant.AcessoDaPlataforma;
+
     // Sem tenant, o filtro compara com Guid.Empty e a consulta não devolve nada.
     private Guid TenantIdDoFiltro => _tenant.Atual?.Id ?? Guid.Empty;
 
