@@ -2,8 +2,30 @@
 
 | Pasta | Conteúdo |
 |---|---|
-| `procedures/` | Stored procedures (ex.: `sp_ReservarHorario`), aplicadas por migration com `migrationBuilder.Sql` |
-| `seguranca/` | Row-Level Security: função de predicado e `SECURITY POLICY` por tabela com `TenantId` |
+| `procedures/` | Stored procedures (ex.: `sp_ReservarHorario`) |
+| `seguranca/` | Row-Level Security: schema `seguranca`, função de predicado e `SECURITY POLICY` por tabela com `TenantId` |
 
-Regra: todo script aqui é versionado e aplicado por migration. Nada roda "na mão" em homologação ou produção.
+Todo script daqui é versionado e aplicado por migration. Nada roda "na mão" em homologação ou produção.
 Ver [ADR 0002](../docs/adr/0002-multitenancy-banco-unico.md) e [ADR 0003](../docs/adr/0003-banco-sql-server.md).
+
+## Como um script chega no banco
+
+Os arquivos `.sql` desta pasta vão embutidos no assembly da Infrastructure. A migration lê o arquivo com `ScriptSql.Ler`:
+
+```csharp
+protected override void Up(MigrationBuilder migrationBuilder)
+{
+    migrationBuilder.Sql(ScriptSql.Ler("procedures/sp_ReservarHorario.sql"));
+}
+```
+
+`ScriptSql.Ler` põe o script dentro de `EXEC(N'...')`. Sem isso, o script idempotente que o CI gera quebraria, porque ele coloca cada comando dentro de um `IF ... BEGIN ... END`, e `CREATE PROCEDURE`, `FUNCTION`, `SCHEMA` e `SECURITY POLICY` precisam estar sozinhos no lote.
+
+## Regras dos arquivos
+
+- Um objeto por arquivo, com o nome do objeto: `procedures/sp_ReservarHorario.sql`.
+- Sem `GO`. O arquivo inteiro é um lote só.
+- Procedures e funções usam `CREATE OR ALTER`.
+- Arquivo que já entrou na `main` não muda mais. Para alterar o objeto, copie para `sp_ReservarHorario.v2.sql`, edite a cópia e crie uma migration nova que leia o v2. Assim cada migration aplica sempre a mesma versão do objeto, inclusive num banco criado do zero, quando a v1 roda antes das tabelas e colunas que a v2 usa.
+
+O teste `Script_idempotente_roda_duas_vezes_no_mesmo_banco` (em `tests/SaasEstetica.IntegrationTests/Persistencia`) aplica o script do CI duas vezes num banco vazio e falha se algum arquivo quebrar essas regras.
