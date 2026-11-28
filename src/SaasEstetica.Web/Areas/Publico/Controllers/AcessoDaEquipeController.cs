@@ -62,6 +62,21 @@ public sealed class AcessoDaEquipeController(ITenantContext tenant) : Controller
         return Pagina(modelo);
     }
 
+    /// <summary>Link do e-mail de confirmação (spec 037): confirma e leva ao login, sem abrir sessão.</summary>
+    [HttpGet("confirmar-email")]
+    public async Task<IActionResult> ConfirmarEmail(Guid usuario, string? token, [FromServices] ConfirmarEmail confirmar, CancellationToken cancellationToken)
+    {
+        var resultado = await confirmar.ExecutarAsync(usuario, token, cancellationToken);
+        if (resultado.Sucesso)
+        {
+            this.Avisar(TipoAviso.Sucesso, "E-mail confirmado. Entre com o seu e-mail e a sua senha.");
+            return RedirectToAction(nameof(Entrar), new { slug = tenant.Atual!.Slug });
+        }
+
+        ModelState.AdicionarNotificacoes(resultado);
+        return Pagina(new object());
+    }
+
     // As páginas usam o layout público com o nome do estabelecimento (o logo e a cor chegam no E05-01).
     private ViewResult Pagina(object modelo, [System.Runtime.CompilerServices.CallerMemberName] string acao = "")
     {

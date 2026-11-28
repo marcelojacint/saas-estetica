@@ -5,6 +5,9 @@ public enum ResultadoDoLogin
     Sucesso,
     Recusado,
     Bloqueado,
+
+    /// <summary>Senha certa, mas o e-mail ainda não foi confirmado: não abre sessão (spec 037).</summary>
+    EmailNaoConfirmado,
 }
 
 public enum ResultadoDaRedefinicao
@@ -37,6 +40,15 @@ public interface IContasDaEquipe
 
     /// <summary>A sessão continua valendo enquanto o carimbo de segurança da conta for o mesmo da hora do login.</summary>
     Task<bool> SessaoValidaAsync(Guid usuarioId, string carimbo, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Token novo para o link de confirmação, ou nada: conta inexistente, já confirmada ou com link enviado há menos
+    /// de <see cref="EmailDeConfirmacao.IntervaloEntreEnvios"/>. Registra o envio.
+    /// </summary>
+    Task<PedidoDeConfirmacao?> PedirConfirmacaoAsync(string email, CancellationToken cancellationToken);
+
+    /// <summary>Confirma o e-mail pelo token do link. Falso se a conta não existe neste estabelecimento ou o token não vale.</summary>
+    Task<bool> ConfirmarEmailAsync(Guid usuarioId, string token, CancellationToken cancellationToken);
 }
 
 public interface IEnvioDeEmail

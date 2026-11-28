@@ -28,6 +28,11 @@ namespace SaasEstetica.IntegrationTests.Infraestrutura;
 /// </summary>
 public sealed class AplicacaoDeTeste(string banco, Action<IServiceCollection>? ajustes = null) : WebApplicationFactory<Program>
 {
+    // Cada aplicação observa o appsettings e o wwwroot. Com inotify, as dezenas de aplicações da suíte, somadas ao
+    // editor e ao desktop, passam do limite do Linux (128 instâncias por usuário) e os testes falham ao renderizar
+    // uma página. Com polling, os observadores não gastam inotify. Vale antes da primeira aplicação subir.
+    static AplicacaoDeTeste() => Environment.SetEnvironmentVariable("DOTNET_USE_POLLING_FILE_WATCHER", "true");
+
     public string Banco { get; } = banco;
 
     /// <summary>E-mails que a aplicação enviou (no lugar do SMTP).</summary>

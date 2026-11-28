@@ -11,7 +11,7 @@ namespace SaasEstetica.Infrastructure.Identidade;
 /// Os logs de segurança levam só ids, nunca e-mail ou senha.
 /// </summary>
 internal sealed partial class ContasDaEquipe(
-    UserManager<Usuario> usuarios, SignInManager<Usuario> acesso, ITenantContext tenant, ILoggerFactory logs) : IContasDaEquipe
+    UserManager<Usuario> usuarios, SignInManager<Usuario> acesso, ITenantContext tenant, TimeProvider relogio, ILoggerFactory logs) : IContasDaEquipe
 {
     private readonly ILogger _log = logs.CreateLogger(LogDeSeguranca.Categoria);
 
@@ -26,9 +26,18 @@ internal sealed partial class ContasDaEquipe(
             return ResultadoDoLogin.Recusado;
         }
 
-        var resultado = await acesso.PasswordSignInAsync(usuario, senha, manterConectada, lockoutOnFailure: true);
+        // Primeiro a senha (conta o erro para o bloqueio), depois a confirmação do e-mail. O RequireConfirmedEmail do
+        // Identity recusaria antes de olhar a senha e contaria a quem não sabe a senha que a conta existe (spec 037, R6).
+        var resultado = await acesso.CheckPasswordSignInAsync(usuario, senha, lockoutOnFailure: true);
+        if (resultado.Succeeded && !usuario.EmailConfirmed)
+        {
+            LoginSemConfirmacao(_log, usuario.Id, TenantId);
+            return ResultadoDoLogin.EmailNaoConfirmado;
+        }
+
         if (resultado.Succeeded)
         {
+            await acesso.SignInAsync(usuario, manterConectada);
             LoginComSucesso(_log, usuario.Id, TenantId);
             return ResultadoDoLogin.Sucesso;
         }
@@ -71,11 +80,46 @@ internal sealed partial class ContasDaEquipe(
             return codigos.Contains(SenhaDiferenteDoEmail.Codigo) ? ResultadoDaRedefinicao.SenhaIgualAoEmail : ResultadoDaRedefinicao.SenhaCurta;
         }
 
-        // Quem acabou de provar que é dona do e-mail não precisa esperar o fim de um bloqueio.
+        // Quem acabou de provar que é dona do e-mail não precisa esperar o fim de um bloqueio, e o e-mail fica
+        // confirmado: o link de recuperação só chega a quem lê aquela caixa de entrada (spec 037, R7).
         await usuarios.SetLockoutEndDateAsync(usuario, null);
         await usuarios.ResetAccessFailedCountAsync(usuario);
+        if (!usuario.EmailConfirmed)
+        {
+            usuario.EmailConfirmed = true;
+            await usuarios.UpdateAsync(usuario);
+        }
+
         SenhaRedefinida(_log, usuario.Id, TenantId);
         return ResultadoDaRedefinicao.Sucesso;
+    }
+
+    public async Task<PedidoDeConfirmacao?> PedirConfirmacaoAsync(string email, CancellationToken cancellationToken)
+    {
+        var usuario = await usuarios.FindByEmailAsync(email);
+        if (usuario?.Email is null || usuario.EmailConfirmed)
+            return null;
+
+        var agora = relogio.GetUtcNow();
+        if (usuario.ConfirmacaoDeEmailEnviadaEm is { } enviadaEm && agora - enviadaEm < EmailDeConfirmacao.IntervaloEntreEnvios)
+            return null;
+
+        usuario.RegistrarEnvioDaConfirmacao(agora);
+        await usuarios.UpdateAsync(usuario);
+        return new PedidoDeConfirmacao(usuario.Id, usuario.Email, usuario.Nome, await usuarios.GenerateEmailConfirmationTokenAsync(usuario));
+    }
+
+    public async Task<bool> ConfirmarEmailAsync(Guid usuarioId, string token, CancellationToken cancellationToken)
+    {
+        // Busca isolada: o link de outro estabelecimento não acha a conta (filtro de tenant e RLS).
+        var usuario = await usuarios.FindByIdAsync(usuarioId.ToString());
+        if (usuario is null)
+            return false;
+
+        var confirmado = (await usuarios.ConfirmEmailAsync(usuario, token)).Succeeded;
+        if (confirmado)
+            EmailConfirmado(_log, usuario.Id, TenantId);
+        return confirmado;
     }
 
     public async Task<bool> SessaoValidaAsync(Guid usuarioId, string carimbo, CancellationToken cancellationToken)
@@ -104,4 +148,10 @@ internal sealed partial class ContasDaEquipe(
 
     [LoggerMessage(EventId = 1008, Level = LogLevel.Information, Message = "Sessão encerrada: carimbo de segurança mudou. Usuário {UsuarioId}, tenant {TenantId}")]
     private static partial void SessaoEncerrada(ILogger log, Guid usuarioId, Guid? tenantId);
+
+    [LoggerMessage(EventId = 1010, Level = LogLevel.Information, Message = "E-mail confirmado. Usuário {UsuarioId}, tenant {TenantId}")]
+    private static partial void EmailConfirmado(ILogger log, Guid usuarioId, Guid? tenantId);
+
+    [LoggerMessage(EventId = 1011, Level = LogLevel.Warning, Message = "Login recusado: e-mail não confirmado. Usuário {UsuarioId}, tenant {TenantId}")]
+    private static partial void LoginSemConfirmacao(ILogger log, Guid usuarioId, Guid? tenantId);
 }

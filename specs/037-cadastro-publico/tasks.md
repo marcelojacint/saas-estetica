@@ -53,12 +53,12 @@
 
 ## Phase 5: User Story 3 - Confirmar o e-mail e entrar no painel (P1)
 
-- [ ] T031 [P] [US3] Testes unitários de `Entrar` (conta sem confirmação pede link novo e mostra a mensagem) e de `ConfirmarEmail` em `tests/SaasEstetica.UnitTests/Acesso/`
-- [ ] T032 [P] [US3] Testes de aceitação US3 (cenários 1 a 6: e-mail com link de 48 h, login recusado com a senha certa e link novo, senha errada com a mensagem de sempre e contando para o bloqueio, reenvio no máximo a cada 5 minutos, link confirma e leva ao login com aviso, login abre o painel, link vencido, alterado ou de outro estabelecimento, link usado de novo) em `tests/SaasEstetica.IntegrationTests/Cadastro/ConfirmacaoDoEmailTests.cs`
-- [ ] T033 [P] [US3] Teste de que a senha nova pelo link de recuperação confirma o e-mail, em `tests/SaasEstetica.IntegrationTests/Cadastro/ConfirmacaoDoEmailTests.cs`
-- [ ] T034 [US3] `ContasDaEquipe`: login com `CheckPasswordSignInAsync` + `SignInAsync` e `EmailNaoConfirmado` (log 1011), `PedirConfirmacaoAsync` com intervalo de 5 minutos, `ConfirmarEmailAsync` (log 1010) e `RedefinirSenhaAsync` confirmando o e-mail, em `src/SaasEstetica.Infrastructure/Identidade/ContasDaEquipe.cs` e `src/SaasEstetica.Application/Acesso/Portas.cs`
-- [ ] T035 [US3] Casos de uso `Entrar` (mensagem e reenvio) e `ConfirmarEmail` em `src/SaasEstetica.Application/Acesso/`
-- [ ] T036 [US3] `GET /{slug}/painel/confirmar-email` e a view do link que não vale em `src/SaasEstetica.Web/Areas/Publico/Controllers/AcessoDaEquipeController.cs` e `src/SaasEstetica.Web/Areas/Publico/Views/AcessoDaEquipe/`
+- [x] T031 [P] [US3] Testes unitários de `Entrar` (conta sem confirmação pede link novo e mostra a mensagem) e de `ConfirmarEmail` em `tests/SaasEstetica.UnitTests/Acesso/`
+- [x] T032 [P] [US3] Testes de aceitação US3 (cenários 1 a 6: e-mail com link de 48 h, login recusado com a senha certa e link novo, senha errada com a mensagem de sempre e contando para o bloqueio, reenvio no máximo a cada 5 minutos, link confirma e leva ao login com aviso, login abre o painel, link vencido, alterado ou de outro estabelecimento, link usado de novo) em `tests/SaasEstetica.IntegrationTests/Cadastro/ConfirmacaoDoEmailTests.cs`
+- [x] T033 [P] [US3] Teste de que a senha nova pelo link de recuperação confirma o e-mail, em `tests/SaasEstetica.IntegrationTests/Cadastro/ConfirmacaoDoEmailTests.cs`
+- [x] T034 [US3] `ContasDaEquipe`: login com `CheckPasswordSignInAsync` + `SignInAsync` e `EmailNaoConfirmado` (log 1011), `PedirConfirmacaoAsync` com intervalo de 5 minutos, `ConfirmarEmailAsync` (log 1010) e `RedefinirSenhaAsync` confirmando o e-mail, em `src/SaasEstetica.Infrastructure/Identidade/ContasDaEquipe.cs` e `src/SaasEstetica.Application/Acesso/Portas.cs`
+- [x] T035 [US3] Casos de uso `Entrar` (mensagem e reenvio) e `ConfirmarEmail` em `src/SaasEstetica.Application/Acesso/`
+- [x] T036 [US3] `GET /{slug}/painel/confirmar-email` e a view do link que não vale em `src/SaasEstetica.Web/Areas/Publico/Controllers/AcessoDaEquipeController.cs` e `src/SaasEstetica.Web/Areas/Publico/Views/AcessoDaEquipe/`
 
 **Checkpoint**: conta sem confirmação não abre o painel; o link confirma e o login funciona.
 

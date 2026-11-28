@@ -1,0 +1,8 @@
+@{
+    ViewData["Title"] = "Confirmar e-mail";
+}
+<h1>Confirmar e-mail</h1>
+
+<div asp-validation-summary="ModelOnly" class="resumo-de-erros"></div>
+
+<p><a class="botao botao--marca" asp-action="Entrar" asp-route-slug="@ViewContext.RouteData.Values["slug"]">Entrar no painel</a></p>

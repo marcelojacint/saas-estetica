@@ -76,6 +76,7 @@ public static class ServicosDaInfraestrutura
         services.AddScoped<PedirRecuperacaoDeSenha>();
         services.AddScoped<RedefinirSenha>();
         services.AddScoped<EmailDeConfirmacao>();
+        services.AddScoped<ConfirmarEmail>();
     }
 
     /// <summary>

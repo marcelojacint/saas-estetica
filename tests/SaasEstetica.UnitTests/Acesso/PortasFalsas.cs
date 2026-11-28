@@ -9,6 +9,8 @@ internal sealed class ContasFalsas : IContasDaEquipe
     public ResultadoDoLogin ResultadoDoLogin { get; set; } = ResultadoDoLogin.Sucesso;
     public PedidoDeRecuperacao? Pedido { get; set; }
     public ResultadoDaRedefinicao ResultadoDaRedefinicao { get; set; } = ResultadoDaRedefinicao.Sucesso;
+    public PedidoDeConfirmacao? Confirmacao { get; set; }
+    public bool LinkDeConfirmacaoValido { get; set; } = true;
     public List<string> Chamadas { get; } = [];
 
     public Task<ResultadoDoLogin> EntrarAsync(string email, string senha, bool manterConectada, CancellationToken cancellationToken)
@@ -36,6 +38,18 @@ internal sealed class ContasFalsas : IContasDaEquipe
     }
 
     public Task<bool> SessaoValidaAsync(Guid usuarioId, string carimbo, CancellationToken cancellationToken) => Task.FromResult(true);
+
+    public Task<PedidoDeConfirmacao?> PedirConfirmacaoAsync(string email, CancellationToken cancellationToken)
+    {
+        Chamadas.Add($"confirmar {email}");
+        return Task.FromResult(Confirmacao);
+    }
+
+    public Task<bool> ConfirmarEmailAsync(Guid usuarioId, string token, CancellationToken cancellationToken)
+    {
+        Chamadas.Add($"confirmar-email {usuarioId} {token}");
+        return Task.FromResult(LinkDeConfirmacaoValido);
+    }
 }
 
 internal sealed class EmailsFalsos : IEnvioDeEmail
