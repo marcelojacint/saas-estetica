@@ -1,4 +1,6 @@
 using SaasEstetica.Application.Acesso;
+using SaasEstetica.Domain.Assinaturas;
+using SaasEstetica.Domain.Documentos;
 using SaasEstetica.Infrastructure.Identidade;
 using SaasEstetica.IntegrationTests.Persistencia;
 
@@ -19,12 +21,14 @@ public static class ExemplosDeIsolamento
         [typeof(ClaimDoUsuario)] = () => ComUsuario(u => new ClaimDoUsuario { UserId = u.Id, ClaimType = "exemplo", ClaimValue = "1" }),
         [typeof(LoginDoUsuario)] = () => ComUsuario(u => new LoginDoUsuario { UserId = u.Id, LoginProvider = "Exemplo", ProviderKey = Guid.NewGuid().ToString(), ProviderDisplayName = "Exemplo" }),
         [typeof(TokenDoUsuario)] = () => ComUsuario(u => new TokenDoUsuario { UserId = u.Id, LoginProvider = "Exemplo", Name = "exemplo", Value = "1" }),
+        [typeof(Assinatura)] = () => [Assinatura.IniciarTeste(DateTimeOffset.UtcNow)],
+        [typeof(AceiteDeDocumento)] = () => ComUsuario(u => new AceiteDeDocumento(u.Id, DocumentoLegal.TermosDeUso, "0.1", DateTimeOffset.UtcNow)),
     };
 
     private static Usuario UsuarioDeExemplo()
     {
         var email = $"{Guid.NewGuid():N}@isolamento.local";
-        return new Usuario(email, Papel.Dono) { NormalizedEmail = email.ToUpperInvariant(), NormalizedUserName = email.ToUpperInvariant() };
+        return new Usuario(email, "Pessoa de exemplo", Papel.Dono) { NormalizedEmail = email.ToUpperInvariant(), NormalizedUserName = email.ToUpperInvariant() };
     }
 
     private static IEnumerable<object> ComUsuario(Func<Usuario, object> dependente)

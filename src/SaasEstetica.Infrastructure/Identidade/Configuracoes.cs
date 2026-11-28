@@ -13,6 +13,7 @@ internal sealed class UsuarioConfiguracao : IEntityTypeConfiguration<Usuario>
     {
         usuario.ToTable("Usuarios");
         usuario.Property(u => u.Id).ValueGeneratedNever();
+        usuario.Property(u => u.Nome).HasMaxLength(100);
 
         RemoverIndice(usuario, nameof(Usuario.NormalizedUserName));
         RemoverIndice(usuario, nameof(Usuario.NormalizedEmail));

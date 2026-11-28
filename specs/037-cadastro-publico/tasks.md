@@ -5,22 +5,22 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Seção `LimiteDeCadastros` (`PermitidosPorJanela: 5`, `Janela: 01:00:00`) em `src/SaasEstetica.Web/appsettings.json`, e limite alto por padrão na `AplicacaoDeTeste` (`tests/SaasEstetica.IntegrationTests/Infraestrutura/AplicacaoDeTeste.cs`), para não atrapalhar os outros cenários
+- [x] T001 Seção `LimiteDeCadastros` (`PermitidosPorJanela: 5`, `Janela: 01:00:00`) em `src/SaasEstetica.Web/appsettings.json`, e limite alto por padrão na `AplicacaoDeTeste` (`tests/SaasEstetica.IntegrationTests/Infraestrutura/AplicacaoDeTeste.cs`), para não atrapalhar os outros cenários
 
 ## Phase 2: Foundational (bloqueia todas as histórias)
 
-- [ ] T002 [P] Testes unitários de `EnderecoDoEstabelecimento` (sugestão com acentos, símbolos, hífens repetidos e corte em 60; formato de 3 a 60 caracteres `[a-z0-9]` com hífen só entre eles; reservados) em `tests/SaasEstetica.UnitTests/Domain/EnderecoDoEstabelecimentoTests.cs`
-- [ ] T003 [P] Testes unitários de `Celular.Normalizar` (máscara, +55, 11 dígitos, DDD sem zero, começa por 9, fixo recusado) em `tests/SaasEstetica.UnitTests/Domain/CelularTests.cs`
-- [ ] T004 [P] Testes unitários de `Assinatura.IniciarTeste` (situação `EmTeste`, fim = início + 14 dias) e de `AceiteDeDocumento` em `tests/SaasEstetica.UnitTests/Domain/AssinaturaTests.cs`
-- [ ] T005 [P] `EnderecoDoEstabelecimento` em `src/SaasEstetica.Domain/Tenants/EnderecoDoEstabelecimento.cs` e `Celular` em `src/SaasEstetica.Domain/Comum/Celular.cs`
-- [ ] T006 [P] `Assinatura` (`ITenantOwned`; `Situacao` `EmTeste = 1`; `TesteComecaEm`, `TesteTerminaEm`) em `src/SaasEstetica.Domain/Assinaturas/` e `AceiteDeDocumento` (`ITenantOwned`; `UsuarioId`; `Documento` `TermosDeUso = 1`, `PoliticaDePrivacidade = 2`; `Versao`; `AceitoEm`) em `src/SaasEstetica.Domain/Documentos/`
-- [ ] T007 Exemplos de `Assinatura` e `AceiteDeDocumento` em `tests/SaasEstetica.IntegrationTests/Isolamento/ExemplosDeIsolamento.cs` (as regras de isolamento falham até o T009)
-- [ ] T008 `Usuario` ganha `Nome` (`nvarchar(100)`, obrigatório) e `ConfirmacaoDeEmailEnviadaEm` (`datetimeoffset` nulo) e deixa de nascer confirmado; contas de teste e exemplos confirmam de forma explícita, em `src/SaasEstetica.Infrastructure/Identidade/Usuario.cs` e `Configuracoes.cs`
-- [ ] T009 Configurações de `Assinatura` (índice único `(TenantId)`) e `AceiteDeDocumento` (`Versao` `varchar(20)`, FK `UsuarioId` sem cascata, índice único `(TenantId, UsuarioId, Documento, Versao)`) em `src/SaasEstetica.Infrastructure/Persistencia/Configuracoes/` e `DbSet`s no `SaasEsteticaDbContext`
-- [ ] T010 Migration `CadastroPublico` (colunas em `Usuarios` com padrão vazio retirado em seguida, tabelas novas, `EXEC seguranca.sp_AtualizarPoliticaTenant` no fim e o inverso no `Down`) em `src/SaasEstetica.Infrastructure/Persistencia/Migrations/`
-- [ ] T011 Seed: nome da dona e assinatura em teste do Studio Demonstração em `database/seed/demonstracao.sql` (o `SeedTests` confere)
-- [ ] T012 `IDefinicaoDoTenant` em `src/SaasEstetica.Application/Tenancy/` e registro da `TenantDaRequisicao` como implementação em `src/SaasEstetica.Web/Program.cs`
-- [ ] T013 `FalhaNoEnvioDeEmailException` em `src/SaasEstetica.Application/Acesso/` e `EnvioDeEmailSmtp` embrulhando os erros do MailKit e de rede, com o log 1012 sem o endereço, em `src/SaasEstetica.Infrastructure/Email/EnvioDeEmailSmtp.cs`; a `CaixaDeEmailFalsa` ganha o modo de falha
+- [x] T002 [P] Testes unitários de `EnderecoDoEstabelecimento` (sugestão com acentos, símbolos, hífens repetidos e corte em 60; formato de 3 a 60 caracteres `[a-z0-9]` com hífen só entre eles; reservados) em `tests/SaasEstetica.UnitTests/Domain/EnderecoDoEstabelecimentoTests.cs`
+- [x] T003 [P] Testes unitários de `Celular.Normalizar` (máscara, +55, 11 dígitos, DDD sem zero, começa por 9, fixo recusado) em `tests/SaasEstetica.UnitTests/Domain/CelularTests.cs`
+- [x] T004 [P] Testes unitários de `Assinatura.IniciarTeste` (situação `EmTeste`, fim = início + 14 dias) e de `AceiteDeDocumento` em `tests/SaasEstetica.UnitTests/Domain/AssinaturaTests.cs`
+- [x] T005 [P] `EnderecoDoEstabelecimento` em `src/SaasEstetica.Domain/Tenants/EnderecoDoEstabelecimento.cs` e `Celular` em `src/SaasEstetica.Domain/Comum/Celular.cs`
+- [x] T006 [P] `Assinatura` (`ITenantOwned`; `Situacao` `EmTeste = 1`; `TesteComecaEm`, `TesteTerminaEm`) em `src/SaasEstetica.Domain/Assinaturas/` e `AceiteDeDocumento` (`ITenantOwned`; `UsuarioId`; `Documento` `TermosDeUso = 1`, `PoliticaDePrivacidade = 2`; `Versao`; `AceitoEm`) em `src/SaasEstetica.Domain/Documentos/`
+- [x] T007 Exemplos de `Assinatura` e `AceiteDeDocumento` em `tests/SaasEstetica.IntegrationTests/Isolamento/ExemplosDeIsolamento.cs` (as regras de isolamento falham até o T009)
+- [x] T008 `Usuario` ganha `Nome` (`nvarchar(100)`, obrigatório) e `ConfirmacaoDeEmailEnviadaEm` (`datetimeoffset` nulo) e deixa de nascer confirmado; contas de teste e exemplos confirmam de forma explícita, em `src/SaasEstetica.Infrastructure/Identidade/Usuario.cs` e `Configuracoes.cs`
+- [x] T009 Configurações de `Assinatura` (índice único `(TenantId)`) e `AceiteDeDocumento` (`Versao` `varchar(20)`, FK `UsuarioId` sem cascata, índice único `(TenantId, UsuarioId, Documento, Versao)`) em `src/SaasEstetica.Infrastructure/Persistencia/Configuracoes/` e `DbSet`s no `SaasEsteticaDbContext`
+- [x] T010 Migration `CadastroPublico` (colunas em `Usuarios` com padrão vazio retirado em seguida, tabelas novas, `EXEC seguranca.sp_AtualizarPoliticaTenant` no fim e o inverso no `Down`) em `src/SaasEstetica.Infrastructure/Persistencia/Migrations/`
+- [x] T011 Seed: nome da dona e assinatura em teste do Studio Demonstração em `database/seed/demonstracao.sql` (o `SeedTests` confere)
+- [x] T012 `IDefinicaoDoTenant` em `src/SaasEstetica.Application/Tenancy/` e registro da `TenantDaRequisicao` como implementação em `src/SaasEstetica.Web/Program.cs`
+- [x] T013 `FalhaNoEnvioDeEmailException` em `src/SaasEstetica.Application/Acesso/` e `EnvioDeEmailSmtp` embrulhando os erros do MailKit e de rede, com o log 2001 sem o destinatário, em `src/SaasEstetica.Infrastructure/Email/EnvioDeEmailSmtp.cs`; a `CaixaDeEmailFalsa` ganha o modo de falha
 
 **Checkpoint**: build, regras de isolamento, chave da empresa, migrations e seed passam com as tabelas novas.
 

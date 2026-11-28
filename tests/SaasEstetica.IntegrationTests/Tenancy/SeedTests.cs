@@ -29,7 +29,7 @@ public partial class SeedTests(SqlServerFixture sqlServer) : IAsyncLifetime
     {
         await RodarSeedDuasVezes();
         var tenantDemo = Guid.Parse("0192f0c3-0000-7000-8000-00000000de30");
-        Assert.Equal(1, await Sql.EscalarNaSessao(_aplicacao.Banco, tenantDemo, "SELECT COUNT(*) FROM Usuarios WHERE PasswordHash IS NULL"));
+        Assert.Equal(1, await Sql.EscalarNaSessao(_aplicacao.Banco, tenantDemo, "SELECT COUNT(*) FROM Usuarios WHERE PasswordHash IS NULL AND Nome <> N''"));
 
         // O caminho do README: pedir a recuperação, abrir o link do e-mail, criar a senha e entrar.
         var navegador = _aplicacao.Navegador();
@@ -41,6 +41,16 @@ public partial class SeedTests(SqlServerFixture sqlServer) : IAsyncLifetime
             new Dictionary<string, string> { ["Email"] = "dona@demonstracao.local", ["Senha"] = "senha-da-demonstracao" });
         Assert.Equal("/painel", Formularios.Destino(login));
         Assert.Contains("Studio Demonstração", await navegador.GetStringAsync("/painel"));
+    }
+
+    [Fact]
+    public async Task Studio_de_demonstracao_tem_assinatura_em_teste()
+    {
+        await RodarSeedDuasVezes();
+        var tenantDemo = Guid.Parse("0192f0c3-0000-7000-8000-00000000de30");
+
+        Assert.Equal(1, await Sql.EscalarNaSessao(_aplicacao.Banco, tenantDemo,
+            "SELECT COUNT(*) FROM Assinaturas WHERE Situacao = 1 AND TesteTerminaEm = DATEADD(day, 14, TesteComecaEm)"));
     }
 
     private async Task RodarSeedDuasVezes()

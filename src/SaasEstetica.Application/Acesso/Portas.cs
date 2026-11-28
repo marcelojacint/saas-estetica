@@ -38,8 +38,15 @@ public interface IContasDaEquipe
 
 public interface IEnvioDeEmail
 {
+    /// <exception cref="FalhaNoEnvioDeEmailException">O servidor de envio está fora do ar ou recusou a mensagem.</exception>
     Task EnviarAsync(string para, string assunto, string texto, CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// O e-mail não chegou ao servidor de envio. É falha de infraestrutura; quem já gravou algo antes de enviar
+/// (como o cadastro) decide se segue sem o e-mail.
+/// </summary>
+public sealed class FalhaNoEnvioDeEmailException(string mensagem, Exception causa) : Exception(mensagem, causa);
 
 /// <summary>Endereços absolutos do produto, montados com a URL base configurada (nunca com o host da requisição).</summary>
 public interface IEnderecosDoProduto

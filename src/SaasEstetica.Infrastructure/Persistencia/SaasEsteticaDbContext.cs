@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using SaasEstetica.Application.Tenancy;
 using SaasEstetica.Domain;
+using SaasEstetica.Domain.Assinaturas;
+using SaasEstetica.Domain.Documentos;
 using SaasEstetica.Domain.Tenants;
 using SaasEstetica.Infrastructure.Identidade;
 
@@ -39,6 +41,10 @@ public class SaasEsteticaDbContext : IdentityUserContext<Usuario, Guid, ClaimDoU
 
     /// <summary>Catálogo de tenants (global, sem filtro de tenant).</summary>
     public DbSet<Tenant> Tenants => Set<Tenant>();
+
+    public DbSet<Assinatura> Assinaturas => Set<Assinatura>();
+
+    public DbSet<AceiteDeDocumento> AceitesDeDocumentos => Set<AceiteDeDocumento>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

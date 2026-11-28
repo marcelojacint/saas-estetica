@@ -3,9 +3,10 @@ using SaasEstetica.Application.Tenancy;
 namespace SaasEstetica.Web.Tenancy;
 
 /// <summary>
-/// ITenantContext e IAcessoDaPlataforma das requisições web, preenchido pelo ResolucaoDeTenantFilter.
+/// ITenantContext e IAcessoDaPlataforma das requisições web, preenchido pelo ResolucaoDeTenantFilter
+/// (ou pelo cadastro, no escopo próprio dele, como IDefinicaoDoTenant).
 /// </summary>
-public sealed partial class TenantDaRequisicao(ILoggerFactory logs) : ITenantContext, IAcessoDaPlataforma
+public sealed partial class TenantDaRequisicao(ILoggerFactory logs) : ITenantContext, IAcessoDaPlataforma, IDefinicaoDoTenant
 {
     private readonly ILogger _logDeSeguranca = logs.CreateLogger(LogDeSeguranca.Categoria);
     private bool _naAreaDaPlataforma;

@@ -39,6 +39,8 @@ public sealed class AplicacaoDeTeste(string banco, Action<IServiceCollection>? a
         builder.UseEnvironment("Testes");
         builder.UseSetting("ConnectionStrings:SaasEstetica", Banco);
         builder.UseSetting("Produto:UrlBase", "https://localhost");
+        // Todos os testes saem do mesmo "IP"; o limite de cadastros tem teste próprio, com limite baixo.
+        builder.UseSetting("LimiteDeCadastros:PermitidosPorJanela", "1000");
         builder.ConfigureTestServices(servicos =>
         {
             servicos.AddControllersWithViews().AddApplicationPart(typeof(AplicacaoDeTeste).Assembly);
@@ -79,13 +81,14 @@ public sealed class AplicacaoDeTeste(string banco, Action<IServiceCollection>? a
     public HttpClient Navegador() =>
         CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
 
-    /// <summary>Cria uma conta da equipe no tenant, com a senha informada, pelo UserManager da aplicação.</summary>
+    /// <summary>Cria uma conta da equipe no tenant, já com o e-mail confirmado e a senha informada, pelo UserManager da aplicação.</summary>
     public async Task<IdentityResult> CriarUsuario(Tenant tenant, string email, string senha, Papel papel = Papel.Dono)
     {
         using var escopo = Services.CreateScope();
         escopo.ServiceProvider.GetRequiredService<TenantDaRequisicao>()
             .Definir(new TenantAtual(tenant.Id, tenant.Slug, tenant.Nome, tenant.Status, tenant.Fuso));
-        return await escopo.ServiceProvider.GetRequiredService<UserManager<Usuario>>().CreateAsync(new Usuario(email, papel), senha);
+        var usuario = new Usuario(email, "Pessoa da equipe", papel) { EmailConfirmed = true };
+        return await escopo.ServiceProvider.GetRequiredService<UserManager<Usuario>>().CreateAsync(usuario, senha);
     }
 
     /// <summary>Cliente que se apresenta como alguém logado no tenant informado.</summary>

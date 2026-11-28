@@ -48,4 +48,6 @@ Páginas MVC (HTML). Todo `POST` exige o token antiforgery. Mensagens em pt-BR, 
 | Estabelecimento cadastrado | 1009 | `TenantId`, `UsuarioId` |
 | E-mail confirmado | 1010 | `UsuarioId`, `TenantId` |
 | Login recusado: e-mail não confirmado | 1011 | `UsuarioId`, `TenantId` |
-| Falha no envio de e-mail | 1012 | Assunto (sem o endereço) |
+
+A falha no envio de e-mail não é evento de segurança: vai para o log do `EnvioDeEmailSmtp` (evento 2001,
+nível Error), só com o assunto, sem o destinatário.

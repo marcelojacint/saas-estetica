@@ -11,20 +11,29 @@ namespace SaasEstetica.Infrastructure.Identidade;
 /// </summary>
 public sealed class Usuario : IdentityUser<Guid>, ITenantOwned
 {
-    public Usuario(string email, Papel papel)
+    /// <summary>Conta nova com o e-mail ainda não confirmado: o painel só abre depois da confirmação (spec 037).</summary>
+    public Usuario(string email, string nome, Papel papel)
     {
+        Nome = nome;
         Papel = papel;
         Id = Guid.CreateVersion7();
         UserName = email;
         Email = email;
-        EmailConfirmed = true; // a confirmação obrigatória chega com o cadastro do estabelecimento (E02-06)
         SecurityStamp = Guid.NewGuid().ToString("N");
     }
 
     public Guid TenantId { get; private set; }
 
+    /// <summary>Nome da pessoa, como aparece no painel e nos e-mails.</summary>
+    public string Nome { get; private set; }
+
     /// <summary>Papel no estabelecimento; vira a claim de papel no login (docs/permissoes.md).</summary>
     public Papel Papel { get; private set; }
+
+    /// <summary>Quando saiu o último link de confirmação do e-mail. Limita os reenvios.</summary>
+    public DateTimeOffset? ConfirmacaoDeEmailEnviadaEm { get; private set; }
+
+    public void RegistrarEnvioDaConfirmacao(DateTimeOffset agora) => ConfirmacaoDeEmailEnviadaEm = agora;
 }
 
 // Tabelas auxiliares do Identity, também isoladas por tenant.

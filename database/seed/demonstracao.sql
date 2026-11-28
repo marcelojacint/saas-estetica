@@ -21,9 +21,22 @@ EXEC sp_set_session_context @key = N'TenantId', @value = '0192f0c3-0000-7000-800
 IF NOT EXISTS (SELECT 1 FROM dbo.Usuarios WHERE NormalizedEmail = 'DONA@DEMONSTRACAO.LOCAL')
     INSERT INTO dbo.Usuarios (Id, TenantId, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,
                               PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed,
-                              TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, Papel)
+                              TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, Papel, Nome)
     VALUES ('0192f0c3-0000-7000-8000-00000000d0a1', '0192f0c3-0000-7000-8000-00000000de30',
             'dona@demonstracao.local', 'DONA@DEMONSTRACAO.LOCAL', 'dona@demonstracao.local', 'DONA@DEMONSTRACAO.LOCAL', 1,
             NULL, REPLACE(CONVERT(varchar(36), NEWID()), '-', ''), CONVERT(varchar(36), NEWID()), NULL, 0,
             0, NULL, 1, 0,
-            1); -- Papel: Dono
+            1, -- Papel: Dono
+            N'Dona da Demonstração');
+
+-- Quem rodou o seed antes do cadastro público (E02-06) tem a conta com o nome vazio.
+UPDATE dbo.Usuarios SET Nome = N'Dona da Demonstração'
+WHERE Id = '0192f0c3-0000-7000-8000-00000000d0a1' AND Nome = N'';
+
+-- Assinatura em teste grátis de 14 dias a partir de agora (E02-06; o fim do teste é do E04-07).
+IF NOT EXISTS (SELECT 1 FROM dbo.Assinaturas)
+    INSERT INTO dbo.Assinaturas (Id, TenantId, Situacao, TesteComecaEm, TesteTerminaEm, CriadoEm)
+    SELECT '0192f0c3-0000-7000-8000-00000000a551', '0192f0c3-0000-7000-8000-00000000de30',
+           1, -- Em teste
+           agora, DATEADD(day, 14, agora), agora
+    FROM (SELECT TODATETIMEOFFSET(SYSUTCDATETIME(), 0) AS agora) AS relogio;

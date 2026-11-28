@@ -24,6 +24,16 @@ public interface IAcessoDaPlataforma
     void Habilitar(string motivo);
 }
 
+/// <summary>
+/// Define o tenant de um escopo que ainda não tem um. Serve ao cadastro (spec 037), que cria o estabelecimento
+/// e grava os dados dele num escopo próprio, com as três barreiras de isolamento valendo. Escopo que já tem
+/// tenant recusa a troca.
+/// </summary>
+public interface IDefinicaoDoTenant
+{
+    void Definir(TenantAtual tenant);
+}
+
 /// <summary>Os dados do catálogo que a requisição precisa do tenant.</summary>
 public sealed record TenantAtual(Guid Id, string Slug, string Nome, StatusDoTenant Status, string Fuso);
 

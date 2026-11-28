@@ -22,6 +22,7 @@ builder.Services.AddRouting(o => o.ConstraintMap[SlugRouteConstraint.Nome] = typ
 builder.Services.AddScoped<TenantDaRequisicao>();
 builder.Services.AddScoped<ITenantContext>(provider => provider.GetRequiredService<TenantDaRequisicao>());
 builder.Services.AddScoped<IAcessoDaPlataforma>(provider => provider.GetRequiredService<TenantDaRequisicao>());
+builder.Services.AddScoped<IDefinicaoDoTenant>(provider => provider.GetRequiredService<TenantDaRequisicao>());
 builder.Services.AddScoped<IEnderecosDoProduto, EnderecosDoProduto>();
 builder.Services.AddPoliticasDeAcesso();
 
