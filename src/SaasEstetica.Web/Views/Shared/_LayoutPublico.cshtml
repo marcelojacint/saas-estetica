@@ -1,0 +1,42 @@
+@* Página pública do estabelecimento: usa o logo e a cor dele (IdentidadeVisual em ViewData). *@
+@{
+    Layout = "_Layout";
+    var identidade = ViewData[IdentidadeVisual.ChaveViewData] as IdentidadeVisual
+        ?? new IdentidadeVisual(Produto.Value.Nome, null, CorDaMarca.Padrao);
+}
+@section Estilos {
+    @* Só chega aqui #rrggbb: CorDaMarca descarta qualquer outro valor. *@
+    <style>
+        :root {
+            --cor-marca: @identidade.Cor.Fundo;
+            --cor-marca-texto: @identidade.Cor.TextoSobreFundo;
+            --cor-marca-destaque: @identidade.Cor.Destaque;
+        }
+    </style>
+    @await RenderSectionAsync("Estilos", required: false)
+}
+<div class="publico">
+    <header class="publico__topo">
+        <div class="publico__marca">
+            @if (identidade.LogoUrl is not null)
+            {
+                <img class="publico__logo" src="@identidade.LogoUrl" alt="" width="48" height="48" />
+            }
+            else
+            {
+                <span class="publico__monograma" aria-hidden="true">@identidade.Inicial</span>
+            }
+            <p class="publico__nome">@identidade.Nome</p>
+        </div>
+    </header>
+
+    <main id="conteudo" class="publico__conteudo" tabindex="-1">
+        @RenderBody()
+    </main>
+
+    <footer class="publico__rodape">
+        <p>Agendamento online com @Produto.Value.Nome</p>
+    </footer>
+</div>
+
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }

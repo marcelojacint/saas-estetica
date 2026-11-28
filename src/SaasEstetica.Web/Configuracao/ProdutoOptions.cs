@@ -1,0 +1,9 @@
+namespace SaasEstetica.Web.Configuracao;
+
+/// <summary>Seção "Produto" do appsettings. O nome é provisório (PRD, seção 13) e só existe aqui.</summary>
+public sealed class ProdutoOptions
+{
+    public const string Secao = "Produto";
+
+    public string Nome { get; set; } = "";
+}

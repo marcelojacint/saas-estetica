@@ -1,0 +1,15 @@
+@model Aviso
+@{
+    var (classe, icone) = Model.Tipo switch
+    {
+        TipoAviso.Sucesso => ("aviso--sucesso", "sucesso"),
+        TipoAviso.Informacao => ("aviso--informacao", "informacao"),
+        TipoAviso.Alerta => ("aviso--alerta", "alerta"),
+        _ => ("aviso--erro", "erro"),
+    };
+}
+<div class="aviso @classe" data-fixo="@(Model.Interrompe ? "true" : null)">
+    <icone nome="@icone" />
+    <p class="aviso__texto">@Model.Texto</p>
+    <button type="button" class="aviso__fechar" data-fechar-aviso aria-label="Fechar aviso"><icone nome="fechar" /></button>
+</div>

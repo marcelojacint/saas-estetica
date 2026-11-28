@@ -1,0 +1,10 @@
+@model EstadoVazio
+<div class="estado-vazio">
+    <icone nome="@Model.Icone" class="estado-vazio__icone" />
+    <p class="estado-vazio__titulo">@Model.Titulo</p>
+    <p class="estado-vazio__texto">@Model.Texto</p>
+    @if (Model.AcaoTexto is not null && Model.AcaoUrl is not null)
+    {
+        <a class="botao botao--primario" href="@Model.AcaoUrl"><icone nome="adicionar" /> @Model.AcaoTexto</a>
+    }
+</div>

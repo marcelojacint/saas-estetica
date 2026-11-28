@@ -1,0 +1,85 @@
+/* Tokens do DESIGN.md. Os componentes (site.css) usam só estas variáveis, nunca hex direto.
+   Mudou um valor aqui? Atualize a tabela do DESIGN.md e rode a conferência de contraste. */
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fontes/playfair-display-latin-600-normal.woff2") format("woff2");
+}
+
+:root {
+  /* Neutros quentes */
+  --cor-fundo: #faf7f5;
+  --cor-superficie: #ffffff;
+  --cor-superficie-suave: #f3eeea;
+  --cor-borda: #e6dfd9;
+  --cor-borda-campo: #8c8079;
+  --cor-texto: #231d1a;
+  --cor-texto-suave: #6b605a;
+
+  /* Cor do produto (painel) */
+  --cor-primaria: #9f1d54;
+  --cor-primaria-escura: #84173f;
+  --cor-primaria-suave: #fbe8ef;
+  --cor-sobre-primaria: #ffffff;
+  --cor-foco: var(--cor-primaria);
+
+  /* Estados */
+  --cor-sucesso: #17703a;
+  --cor-sucesso-fundo: #eaf6ee;
+  --cor-informacao: #1d56b8;
+  --cor-informacao-fundo: #eaf1fc;
+  --cor-alerta: #8a4b08;
+  --cor-alerta-fundo: #fef4e2;
+  --cor-erro: #b42318;
+  --cor-erro-escura: #912018;
+  --cor-erro-fundo: #fdecea;
+  --cor-veu: rgb(35 29 26 / 0.45);
+
+  /* Cor do estabelecimento (página pública). O _LayoutPublico sobrescreve com a CorDaMarca do tenant. */
+  --cor-marca: var(--cor-primaria);
+  --cor-marca-texto: var(--cor-sobre-primaria);
+  --cor-marca-destaque: var(--cor-primaria);
+
+  /* Tipografia */
+  --fonte-texto: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-titulo: "Playfair Display", Georgia, "Times New Roman", serif;
+  --texto-pp: 0.75rem;   /* 12px: só rótulos do menu inferior */
+  --texto-p: 0.875rem;   /* 14px */
+  --texto-m: 1rem;       /* 16px: texto corrido e campos */
+  --texto-g: 1.125rem;   /* 18px */
+  --texto-xg: 1.375rem;  /* 22px */
+  --texto-titulo: 1.75rem; /* 28px; 32px a partir de 1024px */
+  --altura-linha: 1.5;
+  --altura-linha-titulo: 1.2;
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-forte: 600;
+
+  /* Espaços, base 4px */
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+  --espaco-7: 3rem;
+  --espaco-8: 4rem;
+
+  /* Forma */
+  --raio-p: 6px;
+  --raio-m: 10px;
+  --raio-total: 999px;
+  --sombra-1: 0 1px 2px rgb(35 29 26 / 0.06), 0 1px 3px rgb(35 29 26 / 0.08);
+  --sombra-2: 0 6px 20px rgb(35 29 26 / 0.14);
+
+  /* Medidas */
+  --alvo-toque: 2.75rem; /* 44px */
+  --largura-lateral: 15rem;
+  --altura-menu-inferior: 4rem;
+  --largura-conteudo: 72rem;
+  --largura-publica: 40rem;
+  --duracao: 160ms;
+}

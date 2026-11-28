@@ -1,0 +1,18 @@
+@* Avisos (toasts) da requisição. As duas regiões existem sempre, vazias ou não, para o leitor de tela acompanhar. *@
+@{
+    var avisos = TempData.LerAvisos();
+}
+<div class="avisos">
+    <div class="avisos__regiao" role="status">
+        @foreach (var aviso in avisos.Where(a => !a.Interrompe))
+        {
+            <partial name="_Aviso" model="aviso" />
+        }
+    </div>
+    <div class="avisos__regiao" role="alert">
+        @foreach (var aviso in avisos.Where(a => a.Interrompe))
+        {
+            <partial name="_Aviso" model="aviso" />
+        }
+    </div>
+</div>
