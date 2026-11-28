@@ -101,7 +101,9 @@ A política não é escrita à mão: o procedimento `seguranca.sp_AtualizarPolit
 
 **Acesso da Plataforma.** Na área Plataforma, o código pede o acesso de forma explícita com `IAcessoDaPlataforma.Habilitar(motivo)`. O pedido fica no log de segurança (categoria `SaasEstetica.Seguranca`, evento 1002) com o usuário e o motivo, e a sessão do banco passa a ter a flag `Plataforma`, que libera todas as linhas na RLS. Fora da área, `Habilitar` lança `ViolacaoDeIsolamentoException`. O filtro do EF continua valendo até o código da Plataforma ignorá-lo, e o `TenantInterceptor` ainda recusa gravações sem tenant. A trilha de auditoria em banco chega no card E12-04.
 
-**Testes obrigatórios** (`IntegrationTests/Isolamento`): para cada entidade `ITenantOwned`, criar dados nos tenants A e B, consultar como A e garantir que nada de B aparece, tanto via EF quanto via SQL direto.
+**Testes obrigatórios** (`tests/SaasEstetica.IntegrationTests/Isolamento`), que rodam no CI de todo PR:
+- **Regras no modelo do EF**: toda entidade com `TenantId` implementa `ITenantOwned` (senão ficaria sem filtro e sem interceptador); toda `ITenantOwned` tem o filtro `"Tenant"`; índices únicos e chaves alternativas começam por `TenantId`; toda `ITenantOwned` tem exemplo em `ExemplosDeIsolamento`. Modelos com essas falhas de propósito provam que cada regra pega o erro.
+- **Isolamento por entidade**: cada `ITenantOwned` é descoberta por reflexão; o teste grava o exemplo dela nos tenants A e B e confere que A não enxerga B pelo EF e por SQL direto. Cada barreira é testada sozinha: o teste pelo EF roda num banco sem RLS, e só o teste por SQL liga a RLS.
 
 ### 3.4 Chaves e índices
 - `Id` em `Guid` gerado na aplicação (`Guid.CreateVersion7()`), único em qualquer banco. É isso que permite mover um tenant sem renumerar nada.

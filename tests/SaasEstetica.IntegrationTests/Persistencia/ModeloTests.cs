@@ -39,21 +39,6 @@ public class ModeloTests
         Assert.Empty(comDateTime);
     }
 
-    [Theory]
-    [MemberData(nameof(Contextos))]
-    public void Toda_entidade_do_tenant_tem_o_filtro_de_tenant(string contexto)
-    {
-        var doTenant = Modelo(contexto).GetEntityTypes().Where(t => t.ClrType.IsAssignableTo(typeof(ITenantOwned))).ToList();
-
-        Assert.All(doTenant, t => Assert.NotNull(t.FindDeclaredQueryFilter(SaasEsteticaDbContext.FiltroDoTenant)));
-    }
-
-    [Fact]
-    public void Contexto_de_teste_tem_uma_entidade_do_tenant()
-    {
-        Assert.NotNull(Modelo(nameof(ContextoDeTeste)).FindEntityType(typeof(RegistroDoTenant)));
-    }
-
     [Fact]
     public void Migrations_acompanham_o_modelo()
     {

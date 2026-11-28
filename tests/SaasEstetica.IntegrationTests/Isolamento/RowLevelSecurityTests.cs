@@ -181,20 +181,5 @@ public class RowLevelSecurityTests(SqlServerFixture sqlServer) : IAsyncLifetime
     private ContextoDeTeste Contexto(TenantFixo tenant) =>
         new(new DbContextOptionsBuilder<ContextoDeTeste>().ConfigurarPersistencia(_banco, TimeProvider.System).Options, tenant);
 
-    // SQL direto, como o Dapper faria, com o tenant na sessão do jeito que a aplicação põe.
-    private async Task<object?> NaSessao(Guid? tenant, string sql)
-    {
-        await using var conexao = new SqlConnection(_banco);
-        await conexao.OpenAsync();
-        if (tenant is { } id)
-        {
-            await using var sessao = new SqlCommand("EXEC sp_set_session_context @key = N'TenantId', @value = @tenant, @read_only = 1", conexao);
-            sessao.Parameters.AddWithValue("@tenant", id);
-            await sessao.ExecuteNonQueryAsync();
-        }
-
-        await using var comando = new SqlCommand(sql, conexao);
-        comando.Parameters.AddWithValue("@tenant", (object?)tenant ?? DBNull.Value);
-        return await comando.ExecuteScalarAsync();
-    }
+    private Task<object?> NaSessao(Guid? tenant, string sql) => Sql.EscalarNaSessao(_banco, tenant, sql);
 }
