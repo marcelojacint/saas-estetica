@@ -85,4 +85,13 @@ Implementado em [`project-automation.yml`](../.github/workflows/project-automati
    - Visão **Roadmap** agrupada por **Milestone**.
    - Visão **Por épico** (layout *Table*) agrupada por **Parent issue**.
    - Em *Workflows*, deixe ligados **Item closed** (status Concluído) e **Auto-close issue**, para que mover o card para Concluído feche a issue. Desligue **Auto-add to project** se ele estiver ligado, porque a automação do repositório já adiciona os cards.
-4. **Branch protection** na `main`: exigir PR, CI verde (*Build e testes*, *Padrão do PR*) e 1 aprovação.
+4. **Branch protection** na `main`, definida em [`.github/protecao-main.json`](../.github/protecao-main.json). Para aplicar, ou reaplicar depois de mudar o arquivo:
+
+   ```bash
+   gh api -X PUT repos/marcelojacint/saas-estetica/branches/main/protection --input .github/protecao-main.json
+   ```
+
+   - Todo merge na `main` passa por PR, inclusive o do admin. Push direto e force push são recusados.
+   - O PR só entra com os checks *Build e testes*, *Padrão do PR*, *Revisão de dependências* e *CodeQL* verdes e com a branch atualizada em relação à `main`.
+   - Enquanto o time tiver uma pessoa só, o PR não exige aprovação, porque o GitHub não deixa o autor aprovar o próprio PR. Quando entrar a segunda pessoa, mude `required_approving_review_count` para `1` e reaplique.
+   - Se um desses jobs mudar de nome nos workflows, os PRs ficam travados até o nome novo entrar no arquivo e a proteção ser reaplicada.

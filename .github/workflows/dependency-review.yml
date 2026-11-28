@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   revisar:
+    name: Revisão de dependências
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

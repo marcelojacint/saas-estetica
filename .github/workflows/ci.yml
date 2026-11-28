@@ -1,11 +1,11 @@
 name: CI
 
+# Sem filtro de caminho de propósito: "Build e testes" é check obrigatório na main,
+# e um check que não roda (PR só de docs, por exemplo) deixa o PR esperando para sempre.
 on:
   push:
     branches: [main]
-    paths-ignore: ["docs/**", "**.md"]
   pull_request:
-    paths-ignore: ["docs/**", "**.md"]
   workflow_dispatch:
 
 permissions:
@@ -56,7 +56,7 @@ jobs:
 
       - name: Publicar resultados
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: resultados-testes
           path: TestResults
