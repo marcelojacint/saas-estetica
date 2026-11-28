@@ -64,7 +64,7 @@ public partial class ContrasteDosTokensTests
 
     private static Dictionary<string, string> LerCores()
     {
-        var css = File.ReadAllText(Path.Combine(RaizDoRepositorio(), "src", "SaasEstetica.Web", "wwwroot", "css", "tokens.css"));
+        var css = File.ReadAllText(Path.Join(RaizDoRepositorio(), "src", "SaasEstetica.Web", "wwwroot", "css", "tokens.css"));
         return CorHex().Matches(css).ToDictionary(m => m.Groups["nome"].Value, m => m.Groups["hex"].Value.ToLowerInvariant());
     }
 
@@ -72,7 +72,7 @@ public partial class ContrasteDosTokensTests
     {
         for (var pasta = new DirectoryInfo(AppContext.BaseDirectory); pasta is not null; pasta = pasta.Parent)
         {
-            if (File.Exists(Path.Combine(pasta.FullName, "SaasEstetica.slnx")))
+            if (File.Exists(Path.Join(pasta.FullName, "SaasEstetica.slnx")))
                 return pasta.FullName;
         }
 

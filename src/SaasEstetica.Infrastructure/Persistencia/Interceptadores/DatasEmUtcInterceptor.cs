@@ -27,16 +27,12 @@ public sealed class DatasEmUtcInterceptor : SaveChangesInterceptor
         if (contexto is null)
             return;
 
-        foreach (var entrada in contexto.ChangeTracker.Entries())
-        {
-            if (entrada.State is not (EntityState.Added or EntityState.Modified))
-                continue;
+        var datasComFuso = contexto.ChangeTracker.Entries()
+            .Where(e => e.State is EntityState.Added or EntityState.Modified)
+            .SelectMany(e => e.Properties)
+            .Where(p => p.CurrentValue is DateTimeOffset data && data.Offset != TimeSpan.Zero);
 
-            foreach (var propriedade in entrada.Properties)
-            {
-                if (propriedade.CurrentValue is DateTimeOffset data && data.Offset != TimeSpan.Zero)
-                    propriedade.CurrentValue = data.ToUniversalTime();
-            }
-        }
+        foreach (var propriedade in datasComFuso.ToList())
+            propriedade.CurrentValue = ((DateTimeOffset)propriedade.CurrentValue!).ToUniversalTime();
     }
 }

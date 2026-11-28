@@ -44,14 +44,14 @@ public class DependenciasEntreCamadasTests
     public void Todo_projeto_em_src_tem_regra_de_dependencia()
     {
         var projetos = Directory
-            .GetFiles(Path.Combine(RaizDoRepositorio, "src"), "*.csproj", SearchOption.AllDirectories)
+            .GetFiles(Path.Join(RaizDoRepositorio, "src"), "*.csproj", SearchOption.AllDirectories)
             .Select(Path.GetFileNameWithoutExtension);
 
         Assert.All(projetos, projeto => Assert.Contains(projeto, ReferenciasPermitidas.Keys));
     }
 
     private static XDocument Csproj(string projeto) =>
-        XDocument.Load(Path.Combine(RaizDoRepositorio, "src", projeto, $"{projeto}.csproj"));
+        XDocument.Load(Path.Join(RaizDoRepositorio, "src", projeto, $"{projeto}.csproj"));
 
     // O Include vem com barra invertida ("..\Projeto\Projeto.csproj"), que no Linux não é separador.
     private static string NomeDoProjeto(string include) =>
@@ -63,7 +63,7 @@ public class DependenciasEntreCamadasTests
     {
         for (var pasta = new DirectoryInfo(AppContext.BaseDirectory); pasta is not null; pasta = pasta.Parent)
         {
-            if (File.Exists(Path.Combine(pasta.FullName, "SaasEstetica.slnx")))
+            if (File.Exists(Path.Join(pasta.FullName, "SaasEstetica.slnx")))
                 return pasta.FullName;
         }
 

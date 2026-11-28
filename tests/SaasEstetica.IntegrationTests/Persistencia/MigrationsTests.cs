@@ -52,11 +52,11 @@ public class MigrationsTests(SqlServerFixture sqlServer)
     {
         await using var conexao = new SqlConnection(banco);
         await conexao.OpenAsync();
-        foreach (var lote in Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase))
-        {
-            if (string.IsNullOrWhiteSpace(lote))
-                continue;
+        var lotes = Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase)
+            .Where(lote => !string.IsNullOrWhiteSpace(lote));
 
+        foreach (var lote in lotes)
+        {
             await using var comando = new SqlCommand(lote, conexao);
             await comando.ExecuteNonQueryAsync();
         }
