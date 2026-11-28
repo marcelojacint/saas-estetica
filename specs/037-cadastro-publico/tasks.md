@@ -64,10 +64,10 @@
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T037 Revisar os textos das telas e do e-mail com a skill de humanização e as telas novas com a skill de design
-- [ ] T038 [P] Atualizar `docs/arquitetura.md` (cadastro e escopo do tenant novo), `README.md` (como criar uma conta local) e `AGENTS.md` se alguma regra mudar
-- [ ] T039 Teste de mutação nas regras novas (endereço, celular, transação, confirmação, limite) e conferência de que cada teste falha pelo motivo certo
-- [ ] T040 `dotnet build` sem avisos, `dotnet test --filter "Category!=E2E"` e o [quickstart](quickstart.md) no navegador, com capturas no celular
+- [x] T037 Revisar os textos das telas e do e-mail com a skill de humanização e as telas novas com a skill de design
+- [x] T038 [P] Atualizar `docs/arquitetura.md` (cadastro e escopo do tenant novo), `README.md` (como criar uma conta local) e `AGENTS.md` se alguma regra mudar
+- [x] T039 Teste de mutação nas regras novas (endereço, celular, transação, confirmação, limite) e conferência de que cada teste falha pelo motivo certo
+- [x] T040 `dotnet build` sem avisos, `dotnet test --filter "Category!=E2E"` e o [quickstart](quickstart.md) no navegador, com capturas no celular
 
 ## Dependencies & Execution Order
 

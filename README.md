@@ -80,6 +80,8 @@ docker compose exec -T sqlserver /opt/mssql-tools18/bin/sqlcmd -C -S localhost -
 
 O seed também cria a conta `dona@demonstracao.local`, sem senha, para nenhuma credencial ficar no repositório. Na primeira vez, abra http://localhost:5189/studio-demonstracao/painel/esqueci-a-senha, informe esse e-mail e use o link que chega no Mailpit (http://localhost:8025) para criar a senha. Depois, entre por http://localhost:5189/entrar.
 
+Para testar um estabelecimento do zero, crie a conta em http://localhost:5189/cadastro. O link de confirmação do e-mail chega no Mailpit; sem ele, o painel não abre.
+
  Procedures e scripts de segurança seguem as regras de [`database/README.md`](database/README.md). O CI gera o script idempotente das migrations e publica como artefato `script-migrations`.
 
 ### Regras do build

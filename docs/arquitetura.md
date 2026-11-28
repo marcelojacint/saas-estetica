@@ -66,8 +66,11 @@ SaasEstetica.slnx
 | `Painel` | `/painel/...` | Dono, Recepção, Profissional | Claim `tenant_id` |
 | `Plataforma` | `/plataforma/...` | Admin da plataforma | Sem tenant; acesso explícito e auditado |
 | Webhooks | `/webhooks/asaas` | Gateway | Identificador externo da assinatura |
+| (nenhuma) | `/cadastro`, `/entrar`, `/termos`, `/privacidade` | Qualquer pessoa | Nenhum; o cadastro cria o tenant (abaixo) |
 
 O `ResolucaoDeTenantFilter` (Web) faz essa resolução antes de cada action e preenche o `ITenantContext` da requisição. O login da equipe fica no endereço do estabelecimento (`/{slug}/painel/entrar`, área pública), então a busca da conta já roda isolada; `/entrar` pergunta o endereço e encaminha. No painel, o filtro também confere o carimbo de segurança da conta logo depois de definir o tenant: o validador padrão do Identity roda antes de o tenant existir e não acharia a conta. Detalhes em [`specs/040-login-por-tenant/`](../specs/040-login-por-tenant/). Na área pública, slug inexistente dá 404 e estabelecimento suspenso ou cancelado mostra uma página neutra. No painel, sem claim `tenant_id` válida, a resposta é 403.
+
+O **cadastro público** (`/cadastro`) é o único lugar que grava dados de um estabelecimento sem tenant na requisição, porque é ele que cria o tenant. O `Tenant` ganha o Id na aplicação, e a gravação roda num escopo de DI próprio: a Infrastructure define o tenant novo nesse escopo por `IDefinicaoDoTenant` (que a `TenantDaRequisicao` implementa e que recusa trocar um tenant já definido) e só depois abre a transação. Assim, a conta da dona, a assinatura de teste e os aceites dos termos passam pelas três barreiras como qualquer outro dado, e a requisição do cadastro continua sem tenant. A dona só entra no painel depois de confirmar o e-mail. Detalhes em [`specs/037-cadastro-publico/`](../specs/037-cadastro-publico/).
 
 ## 3. Multitenancy
 
@@ -153,7 +156,7 @@ Casos de uso gravam `MensagensPendentes` na mesma transação da operação. Um 
 ## 8. Segurança
 - ASP.NET Core Identity com usuário por tenant, lockout, confirmação de e-mail e 2FA opcional.
 - Autorização por políticas nomeadas, nunca por papel solto: a matriz de papéis e políticas está em [`permissoes.md`](permissoes.md) e vem de `Politicas.Matriz` (Web). Cada conta tem um papel por estabelecimento, que vira claim no login.
-- Antiforgery em todos os POSTs, rate limiting (`Microsoft.AspNetCore.RateLimiting`) no agendamento público e no login, cabeçalhos de segurança (CSP, HSTS).
+- Antiforgery em todos os POSTs, rate limiting (`Microsoft.AspNetCore.RateLimiting`) no cadastro público (5 envios por hora por IP, seção `LimiteDeCadastros`), no agendamento público e no login, cabeçalhos de segurança (CSP, HSTS). O limite por IP depende de a aplicação ver o IP de quem acessa: atrás do proxy do App Service, o deploy precisa ligar os forwarded headers.
 - Segredos no Azure Key Vault ou nos secrets do ambiente, nunca no repositório.
 - CodeQL e revisão de dependências no CI (ver `.github/workflows`).
 
