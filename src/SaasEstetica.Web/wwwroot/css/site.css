@@ -457,3 +457,27 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
 .painel__sair { margin-top: auto; padding: 0 var(--espaco-1); }
 .folha .painel__sair { margin-top: var(--espaco-4); }
 .acesso__alternativa { margin-top: var(--espaco-5); }
+
+/* ── Cadastro e documentos (spec 037) ─────────────────── */
+/* Endereço da página: o domínio do produto fica colado na frente do campo. */
+.campo__endereco { display: flex; align-items: stretch; }
+.campo__prefixo {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda-campo);
+  border-right: 0;
+  border-radius: var(--raio-p) 0 0 var(--raio-p);
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
+.campo__endereco input { flex: 1; min-width: 0; border-radius: 0 var(--raio-p) var(--raio-p) 0 !important; }
+
+.documento h2 { margin-top: var(--espaco-6); }
+.documento__versao {
+  padding: var(--espaco-4);
+  border-radius: var(--raio-m);
+  background: var(--cor-alerta-fundo);
+  color: var(--cor-texto);
+}

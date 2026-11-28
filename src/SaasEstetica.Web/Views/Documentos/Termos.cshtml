@@ -1,0 +1,31 @@
+@model SaasEstetica.Application.Documentos.DocumentoVigente
+@{
+    ViewData["Title"] = "Termos de uso";
+    var produto = Produto.Value.Nome;
+}
+<main id="conteudo" class="boas-vindas documento" tabindex="-1">
+    <p class="marca">@produto</p>
+    <h1>Termos de uso</h1>
+    <partial name="_Versao" model="Model" />
+
+    <h2>O serviço</h2>
+    <p>O @produto é um sistema de agenda e gestão para estéticas. O estabelecimento que cria a conta (você) usa o sistema para organizar a agenda da equipe, cadastrar clientes e receber agendamentos online.</p>
+
+    <h2>A sua conta</h2>
+    <p>Quem cria a conta é a responsável pelo estabelecimento no sistema. Você responde pelas informações que cadastra, pelas pessoas da equipe que convida e pelo que elas fazem no painel. Guarde a sua senha e não a compartilhe.</p>
+
+    <h2>Teste grátis e assinatura</h2>
+    <p>O teste grátis dura 14 dias, com todos os recursos e sem cartão. Para continuar depois disso, é preciso assinar um plano. Sem assinatura, o acesso fica restrito até você assinar.</p>
+
+    <h2>Dados das suas clientes</h2>
+    <p>Os dados das clientes que você cadastra são do seu estabelecimento. Pela Lei Geral de Proteção de Dados (LGPD), o estabelecimento é o controlador desses dados, e a plataforma @produto é a operadora: trata esses dados só para prestar o serviço e seguindo as suas instruções. Os detalhes estão na <a href="~/privacidade">política de privacidade</a>.</p>
+
+    <h2>O que não é permitido</h2>
+    <p>Não use o sistema para enviar mensagens que as clientes não pediram, para guardar dados sem autorização ou para qualquer coisa contra a lei. Nesses casos, a conta pode ser suspensa.</p>
+
+    <h2>Cancelamento</h2>
+    <p>Você pode cancelar a assinatura quando quiser. Depois do cancelamento, os dados ficam guardados pelo prazo da política de privacidade e depois são excluídos ou anonimizados.</p>
+
+    <h2>Mudanças nestes termos</h2>
+    <p>Quando estes termos mudarem, avisamos e pedimos um novo aceite no próximo acesso ao painel.</p>
+</main>

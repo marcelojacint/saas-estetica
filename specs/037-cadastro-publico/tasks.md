@@ -26,17 +26,17 @@
 
 ## Phase 3: User Story 1 - Criar a conta do meu espaço (P1) 🎯 MVP
 
-- [ ] T014 [P] [US1] Testes unitários de `CadastrarEstabelecimento` com portas falsas (cada mensagem de campo de [contracts/rotas.md](contracts/rotas.md), aceite obrigatório, endereço vazio usa a sugestão, e-mail enviado depois do cadastro, falha no envio não desfaz) em `tests/SaasEstetica.UnitTests/Cadastro/CadastrarEstabelecimentoTests.cs`
-- [ ] T015 [P] [US1] Testes de aceitação US1 (cenários 1 a 5: tenant em Teste, conta Dono não confirmada com nome e celular, assinatura de 14 dias, dois aceites com versão e data, página "Confirme seu e-mail", erros no campo sem gravar nada, senha não volta) em `tests/SaasEstetica.IntegrationTests/Cadastro/CriarContaTests.cs`
-- [ ] T016 [P] [US1] Testes de tudo ou nada (trigger no banco de teste faz o último `INSERT` falhar e nada sobra) e de falha no envio do e-mail (cadastro continua e a página aparece) em `tests/SaasEstetica.IntegrationTests/Cadastro/TransacaoDoCadastroTests.cs`
-- [ ] T017 [US1] `DocumentosLegais` (versão `0.1`, 28/11/2026) em `src/SaasEstetica.Application/Documentos/DocumentosLegais.cs`
-- [ ] T018 [US1] Caso de uso `CadastrarEstabelecimento`, porta `ICadastroDeEstabelecimentos` e `EmailDeConfirmacao` (texto do contrato) em `src/SaasEstetica.Application/Cadastro/` e `src/SaasEstetica.Application/Acesso/`; `IEnderecosDoProduto.ConfirmarEmail` em `src/SaasEstetica.Application/Acesso/Portas.cs` e `src/SaasEstetica.Web/Acesso/EnderecosDoProduto.cs`
-- [ ] T019 [US1] `CadastroDeEstabelecimentos` (escopo próprio, `IDefinicaoDoTenant`, validação da senha antes da transação, transação com tenant, dona, assinatura e aceites, log 1009) em `src/SaasEstetica.Infrastructure/Cadastro/CadastroDeEstabelecimentos.cs` e registro em `ServicosDaInfraestrutura.cs`
-- [ ] T020 [US1] Provedor `ConfirmacaoDeEmailTokenProvider` de 48 horas registrado como `Tokens.EmailConfirmationTokenProvider` em `src/SaasEstetica.Infrastructure/Identidade/`
-- [ ] T021 [US1] `CadastroController` (`GET/POST /cadastro`, `GET /cadastro/confirme-seu-email`) e modelo do formulário em `src/SaasEstetica.Web/Controllers/CadastroController.cs` e `src/SaasEstetica.Web/Models/Cadastro/`
-- [ ] T022 [US1] Views do cadastro e da confirmação (prefixo do endereço com o domínio do produto, aceite com links para os documentos) em `src/SaasEstetica.Web/Views/Cadastro/`, seguindo o `DESIGN.md`
-- [ ] T023 [US1] `DocumentosController` (`/termos`, `/privacidade`) e as views com o texto provisório, a versão, a data e o aviso de revisão em `src/SaasEstetica.Web/Controllers/DocumentosController.cs` e `src/SaasEstetica.Web/Views/Documentos/`
-- [ ] T024 [US1] Links para `/cadastro` em `src/SaasEstetica.Web/Views/Entrar/Index.cshtml` e `src/SaasEstetica.Web/Views/Home/Index.cshtml`
+- [x] T014 [P] [US1] Testes unitários de `CadastrarEstabelecimento` com portas falsas (cada mensagem de campo de [contracts/rotas.md](contracts/rotas.md), aceite obrigatório, endereço vazio usa a sugestão, e-mail enviado depois do cadastro, falha no envio não desfaz) em `tests/SaasEstetica.UnitTests/Cadastro/CadastrarEstabelecimentoTests.cs`
+- [x] T015 [P] [US1] Testes de aceitação US1 (cenários 1 a 5: tenant em Teste, conta Dono não confirmada com nome e celular, assinatura de 14 dias, dois aceites com versão e data, página "Confirme seu e-mail", erros no campo sem gravar nada, senha não volta) em `tests/SaasEstetica.IntegrationTests/Cadastro/CriarContaTests.cs`
+- [x] T016 [P] [US1] Testes de tudo ou nada (trigger no banco de teste faz o último `INSERT` falhar e nada sobra) e de falha no envio do e-mail (cadastro continua e a página aparece) em `tests/SaasEstetica.IntegrationTests/Cadastro/TransacaoDoCadastroTests.cs`
+- [x] T017 [US1] `DocumentosLegais` (versão `0.1`, 28/11/2026) em `src/SaasEstetica.Application/Documentos/DocumentosLegais.cs`
+- [x] T018 [US1] Caso de uso `CadastrarEstabelecimento`, porta `ICadastroDeEstabelecimentos` e `EmailDeConfirmacao` (texto do contrato) em `src/SaasEstetica.Application/Cadastro/` e `src/SaasEstetica.Application/Acesso/`; `IEnderecosDoProduto.ConfirmarEmail` em `src/SaasEstetica.Application/Acesso/Portas.cs` e `src/SaasEstetica.Web/Acesso/EnderecosDoProduto.cs`
+- [x] T019 [US1] `CadastroDeEstabelecimentos` (escopo próprio, `IDefinicaoDoTenant`, validação da senha antes da transação, transação com tenant, dona, assinatura e aceites, log 1009) em `src/SaasEstetica.Infrastructure/Cadastro/CadastroDeEstabelecimentos.cs` e registro em `ServicosDaInfraestrutura.cs`
+- [x] T020 [US1] Provedor `ConfirmacaoDeEmailTokenProvider` de 48 horas registrado como `Tokens.EmailConfirmationTokenProvider` em `src/SaasEstetica.Infrastructure/Identidade/`
+- [x] T021 [US1] `CadastroController` (`GET/POST /cadastro`, `GET /cadastro/confirme-seu-email`) e modelo do formulário em `src/SaasEstetica.Web/Controllers/CadastroController.cs` e `src/SaasEstetica.Web/Models/Cadastro/`
+- [x] T022 [US1] Views do cadastro e da confirmação (prefixo do endereço com o domínio do produto, aceite com links para os documentos) em `src/SaasEstetica.Web/Views/Cadastro/`, seguindo o `DESIGN.md`
+- [x] T023 [US1] `DocumentosController` (`/termos`, `/privacidade`) e as views com o texto provisório, a versão, a data e o aviso de revisão em `src/SaasEstetica.Web/Controllers/DocumentosController.cs` e `src/SaasEstetica.Web/Views/Documentos/`
+- [x] T024 [US1] Links para `/cadastro` em `src/SaasEstetica.Web/Views/Entrar/Index.cshtml` e `src/SaasEstetica.Web/Views/Home/Index.cshtml`
 
 **Checkpoint**: a dona cria a conta e tudo é gravado numa transação só.
 

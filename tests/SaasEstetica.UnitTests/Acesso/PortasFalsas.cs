@@ -42,8 +42,12 @@ internal sealed class EmailsFalsos : IEnvioDeEmail
 {
     public List<(string Para, string Assunto, string Texto)> Enviados { get; } = [];
 
+    public bool ForaDoAr { get; set; }
+
     public Task EnviarAsync(string para, string assunto, string texto, CancellationToken cancellationToken)
     {
+        if (ForaDoAr)
+            throw new FalhaNoEnvioDeEmailException("SMTP fora do ar (teste).", new IOException("Conexão recusada."));
         Enviados.Add((para, assunto, texto));
         return Task.CompletedTask;
     }
@@ -52,6 +56,8 @@ internal sealed class EmailsFalsos : IEnvioDeEmail
 internal sealed class EnderecosFalsos : IEnderecosDoProduto
 {
     public string NovaSenha(string slug, Guid usuarioId, string token) => $"https://exemplo/{slug}/painel/nova-senha?usuario={usuarioId}&token={token}";
+
+    public string ConfirmarEmail(string slug, Guid usuarioId, string token) => $"https://exemplo/{slug}/painel/confirmar-email?usuario={usuarioId}&token={token}";
 }
 
 internal sealed class TenantFalso(string slug = "studio-bella", string nome = "Studio Bella") : ITenantContext

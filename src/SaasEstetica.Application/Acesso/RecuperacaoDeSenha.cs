@@ -53,8 +53,8 @@ public sealed class RedefinirSenha(IContasDaEquipe contas)
         return await contas.RedefinirSenhaAsync(usuarioId, token, senha, cancellationToken) switch
         {
             ResultadoDaRedefinicao.Sucesso => Resultado.Ok(),
-            ResultadoDaRedefinicao.SenhaCurta => Resultado.Falha("Senha", "A senha precisa ter pelo menos 8 caracteres."),
-            ResultadoDaRedefinicao.SenhaIgualAoEmail => Resultado.Falha("Senha", "A senha não pode ser igual ao e-mail."),
+            ResultadoDaRedefinicao.SenhaCurta => Resultado.Falha("Senha", RegrasDaSenha.MensagemCurta),
+            ResultadoDaRedefinicao.SenhaIgualAoEmail => Resultado.Falha("Senha", RegrasDaSenha.MensagemIgualAoEmail),
             _ => Resultado.Falha(Notificacao.Geral, LinkInvalido),
         };
     }

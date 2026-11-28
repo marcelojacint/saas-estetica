@@ -4,7 +4,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SaasEstetica.Application.Acesso;
+using SaasEstetica.Application.Cadastro;
 using SaasEstetica.Application.Tenancy;
+using SaasEstetica.Infrastructure.Cadastro;
 using SaasEstetica.Infrastructure.Email;
 using SaasEstetica.Infrastructure.Identidade;
 using SaasEstetica.Infrastructure.Persistencia;
@@ -32,20 +34,26 @@ public static class ServicosDaInfraestrutura
         AddIdentidade(services);
         services.Configure<SmtpOptions>(configuration.GetSection(SmtpOptions.Secao));
         services.AddScoped<IEnvioDeEmail, EnvioDeEmailSmtp>();
+        services.AddScoped<ICadastroDeEstabelecimentos, CadastroDeEstabelecimentos>();
+        services.AddScoped<CadastrarEstabelecimento>();
 
         return services;
     }
 
     /// <summary>
     /// Contas da equipe (spec 040): senha de 8 caracteres ou mais sem regra de composição, bloqueio de 15 minutos
-    /// depois de 5 erros e link de recuperação de 1 hora. O cookie de login é configurado na Web.
+    /// depois de 5 erros e link de recuperação de 1 hora. Link de confirmação do e-mail de 48 horas (spec 037).
+    /// O cookie de login é configurado na Web.
     /// </summary>
     private static void AddIdentidade(IServiceCollection services)
     {
         services.AddIdentityCore<Usuario>(o =>
             {
                 o.User.RequireUniqueEmail = true;
-                o.Password.RequiredLength = 8;
+                // O nome de usuário é o próprio e-mail, já validado no caso de uso; e-mail com acento ou apóstrofo é válido.
+                o.User.AllowedUserNameCharacters = "";
+                o.Tokens.EmailConfirmationTokenProvider = ConfirmacaoDeEmailTokenProvider.Nome;
+                o.Password.RequiredLength = RegrasDaSenha.TamanhoMinimo;
                 o.Password.RequiredUniqueChars = 1;
                 o.Password.RequireDigit = false;
                 o.Password.RequireLowercase = false;
@@ -58,6 +66,7 @@ public static class ServicosDaInfraestrutura
             .AddEntityFrameworkStores<SaasEsteticaDbContext>()
             .AddSignInManager()
             .AddDefaultTokenProviders()
+            .AddTokenProvider<ConfirmacaoDeEmailTokenProvider>(ConfirmacaoDeEmailTokenProvider.Nome)
             .AddPasswordValidator<SenhaDiferenteDoEmail>()
             .AddClaimsPrincipalFactory<ClaimsDoUsuario>();
         services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(1));
@@ -66,6 +75,7 @@ public static class ServicosDaInfraestrutura
         services.AddScoped<Sair>();
         services.AddScoped<PedirRecuperacaoDeSenha>();
         services.AddScoped<RedefinirSenha>();
+        services.AddScoped<EmailDeConfirmacao>();
     }
 
     /// <summary>

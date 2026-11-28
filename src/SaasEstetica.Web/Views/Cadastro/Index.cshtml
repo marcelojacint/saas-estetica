@@ -1,0 +1,77 @@
+@model SaasEstetica.Web.Models.Cadastro.FormularioDeCadastro
+@{
+    ViewData["Title"] = "Criar conta";
+    // O prefixo mostra o endereço real do produto (Produto:UrlBase), sem o https://.
+    var dominio = System.Text.RegularExpressions.Regex.Replace(Produto.Value.UrlBase, "^https?://", "").TrimEnd('/');
+}
+<main id="conteudo" class="boas-vindas" tabindex="-1">
+    <p class="marca">@Produto.Value.Nome</p>
+    <h1>Crie a conta do seu espaço</h1>
+    <p class="texto-suave">Teste grátis por 14 dias, com todos os recursos e sem cartão de crédito.</p>
+
+    <form class="formulario cadastro" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="resumo-de-erros"></div>
+
+        <div class="campo">
+            <label asp-for="NomeDoEstabelecimento"></label>
+            <input asp-for="NomeDoEstabelecimento" autocomplete="organization" data-nome-do-espaco />
+            <span asp-validation-for="NomeDoEstabelecimento"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Endereco"></label>
+            <div class="campo__endereco">
+                <span class="campo__prefixo" aria-hidden="true">@dominio/</span>
+                <input asp-for="Endereco" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="Endereco-ajuda" data-endereco />
+            </div>
+            <p id="Endereco-ajuda" class="campo__ajuda">É o link da sua página de agendamento, para colocar na bio do Instagram. Use letras minúsculas sem acento, números e hífen.</p>
+            <span asp-validation-for="Endereco"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Nome"></label>
+            <input asp-for="Nome" autocomplete="name" />
+            <span asp-validation-for="Nome"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="Email-ajuda" />
+            <p id="Email-ajuda" class="campo__ajuda">Você vai receber um link para confirmar.</p>
+            <span asp-validation-for="Email"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Celular"></label>
+            <input asp-for="Celular" type="tel" autocomplete="tel-national" aria-describedby="Celular-ajuda" />
+            <p id="Celular-ajuda" class="campo__ajuda">Com DDD.</p>
+            <span asp-validation-for="Celular"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Senha"></label>
+            <input asp-for="Senha" type="password" autocomplete="new-password" aria-describedby="Senha-ajuda" />
+            <p id="Senha-ajuda" class="campo__ajuda">Pelo menos 8 caracteres.</p>
+            <span asp-validation-for="Senha"></span>
+        </div>
+
+        <div class="campo">
+            <div class="campo--opcao">
+                <input asp-for="Aceite" />
+                <label asp-for="Aceite">
+                    Li e aceito os <a href="~/termos" target="_blank" rel="noopener">termos de uso<span class="visualmente-oculto"> (abre em outra aba)</span></a>
+                    e a <a href="~/privacidade" target="_blank" rel="noopener">política de privacidade<span class="visualmente-oculto"> (abre em outra aba)</span></a>.
+                </label>
+            </div>
+            <span asp-validation-for="Aceite"></span>
+        </div>
+
+        <button type="submit" class="botao botao--primario">Criar conta</button>
+    </form>
+
+    <p class="acesso__alternativa">Já tem conta? <a href="~/entrar">Entrar no painel</a></p>
+</main>
+
+@section Scripts {
+    <script src="~/js/cadastro.js" asp-append-version="true"></script>
+}

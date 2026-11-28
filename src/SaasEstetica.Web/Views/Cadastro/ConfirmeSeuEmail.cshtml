@@ -1,0 +1,27 @@
+@model SaasEstetica.Web.Controllers.ConfirmeSeuEmail
+@{
+    ViewData["Title"] = "Confirme seu e-mail";
+}
+<main id="conteudo" class="boas-vindas" tabindex="-1">
+    <p class="marca">@Produto.Value.Nome</p>
+    <h1>Confirme seu e-mail</h1>
+    @if (Model.Email is not null)
+    {
+        <p>Enviamos um link para <strong>@Model.Email</strong>. Abra o e-mail e toque no link para liberar o painel. Ele vale por 48 horas.</p>
+    }
+    else
+    {
+        <p>Enviamos um link para o e-mail que você cadastrou. Abra o e-mail e toque no link para liberar o painel. Ele vale por 48 horas.</p>
+    }
+
+    <h2>Não chegou?</h2>
+    <p>Espere alguns minutos e veja a caixa de spam. Se não estiver lá, entre no painel com o seu e-mail e a sua senha: a gente manda um link novo.</p>
+    @if (Model.Endereco is not null)
+    {
+        <p><a class="botao botao--secundario" href="@Url.Content($"~/{Model.Endereco}/painel/entrar")">Entrar no painel</a></p>
+    }
+    else
+    {
+        <p><a class="botao botao--secundario" href="~/entrar">Entrar no painel</a></p>
+    }
+</main>

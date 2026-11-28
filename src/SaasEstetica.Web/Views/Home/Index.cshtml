@@ -2,7 +2,11 @@
 <main id="conteudo" class="boas-vindas" tabindex="-1">
     <p class="marca">@Produto.Value.Nome</p>
     <h1>Agenda e gestão para estéticas</h1>
-    <p>A agenda da equipe e a página de agendamento online ainda estão em construção.</p>
+    <p>A agenda da equipe e a página de agendamento online ainda estão em construção. Já dá para criar a conta do seu espaço e testar grátis por 14 dias.</p>
+    <div class="grupo-botoes">
+        <a class="botao botao--primario" href="~/cadastro">Criar conta</a>
+        <a class="botao botao--texto" href="~/entrar">Entrar no painel</a>
+    </div>
     @if (!Ambiente.IsProduction())
     {
         <p><a href="~/guia">Ver o guia de componentes</a></p>

@@ -17,6 +17,9 @@ public enum ResultadoDaRedefinicao
 
 public sealed record PedidoDeRecuperacao(Guid UsuarioId, string Email, string Token);
 
+/// <summary>Token para o link de confirmação do e-mail, com o que o e-mail precisa mostrar.</summary>
+public sealed record PedidoDeConfirmacao(Guid UsuarioId, string Email, string Nome, string Token);
+
 /// <summary>
 /// Contas da equipe do estabelecimento atual (o tenant da requisição). Quem implementa é o Identity, na
 /// Infrastructure; os resultados não trazem texto de tela, que fica nos casos de uso.
@@ -52,4 +55,6 @@ public sealed class FalhaNoEnvioDeEmailException(string mensagem, Exception caus
 public interface IEnderecosDoProduto
 {
     string NovaSenha(string slug, Guid usuarioId, string token);
+
+    string ConfirmarEmail(string slug, Guid usuarioId, string token);
 }

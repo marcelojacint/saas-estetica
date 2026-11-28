@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using SaasEstetica.Application.Acesso;
 using SaasEstetica.Application.Tenancy;
 
 namespace SaasEstetica.Infrastructure.Identidade;
@@ -11,7 +12,7 @@ internal sealed class SenhaDiferenteDoEmail : IPasswordValidator<Usuario>
     public const string Codigo = "SenhaIgualAoEmail";
 
     public Task<IdentityResult> ValidateAsync(UserManager<Usuario> manager, Usuario user, string? password) =>
-        Task.FromResult(string.Equals(password?.Trim(), user.Email?.Trim(), StringComparison.OrdinalIgnoreCase)
+        Task.FromResult(RegrasDaSenha.IgualAoEmail(password, user.Email)
             ? IdentityResult.Failed(new IdentityError { Code = Codigo, Description = "Senha igual ao e-mail." })
             : IdentityResult.Success);
 }

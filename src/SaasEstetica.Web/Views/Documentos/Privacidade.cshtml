@@ -1,0 +1,35 @@
+@model SaasEstetica.Application.Documentos.DocumentoVigente
+@{
+    ViewData["Title"] = "Política de privacidade";
+    var produto = Produto.Value.Nome;
+}
+<main id="conteudo" class="boas-vindas documento" tabindex="-1">
+    <p class="marca">@produto</p>
+    <h1>Política de privacidade</h1>
+    <partial name="_Versao" model="Model" />
+
+    <h2>Quem cuida de cada dado</h2>
+    <p>A plataforma @produto é a controladora dos dados de quem assina e usa o painel: a dona do estabelecimento e a equipe. Os dados das clientes de cada estabelecimento são do estabelecimento, que é o controlador deles; a plataforma é a operadora, que trata esses dados só para prestar o serviço e seguindo as instruções do estabelecimento.</p>
+
+    <h2>Que dados guardamos e para quê</h2>
+    <ul>
+        <li><strong>Conta</strong>: nome, e-mail e celular, para você entrar no painel, recuperar a senha e receber avisos sobre a conta e a assinatura. A senha é guardada de um jeito que ninguém consegue ler, nem a nossa equipe.</li>
+        <li><strong>Aceites</strong>: a versão destes documentos que você aceitou e quando, para provar o consentimento.</li>
+        <li><strong>Segurança</strong>: registros de acesso, sem senha e sem dados pessoais em texto aberto, para investigar acessos indevidos.</li>
+    </ul>
+
+    <h2>Com quem compartilhamos</h2>
+    <p>Só com os serviços necessários para o sistema funcionar, como hospedagem, envio de e-mails e cobrança. Não vendemos dados.</p>
+
+    <h2>Como protegemos</h2>
+    <p>A conexão é sempre segura, cada estabelecimento só enxerga os próprios dados e o acesso da nossa equipe a um estabelecimento fica registrado.</p>
+
+    <h2>Seus direitos</h2>
+    <p>Pela LGPD, você pode pedir acesso, correção, cópia ou exclusão dos seus dados. Clientes de um estabelecimento fazem esses pedidos ao próprio estabelecimento.</p>
+
+    <h2>Por quanto tempo guardamos</h2>
+    <p>Enquanto a conta estiver ativa. Depois do cancelamento ou de uma suspensão longa, os dados são excluídos ou anonimizados, com aviso antes.</p>
+
+    <h2>Mudanças nesta política</h2>
+    <p>Quando esta política mudar, avisamos e pedimos um novo aceite no próximo acesso ao painel.</p>
+</main>

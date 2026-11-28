@@ -36,7 +36,7 @@ Páginas MVC (HTML). Todo `POST` exige o token antiforgery. Mensagens em pt-BR, 
 
 ## E-mail de confirmação
 
-- **Assunto**: "Confirme seu e-mail para começar a usar o painel do {Nome do estabelecimento}"
+- **Assunto**: "{Nome do estabelecimento}: confirme seu e-mail para liberar o painel"
 - **Corpo**: saudação com o nome da dona, o link `{Produto:UrlBase}/{slug}/painel/confirmar-email?usuario={id}&token={token}`, a validade de 48 horas e o aviso de que, se não foi ela que fez o cadastro, pode ignorar o e-mail.
 - **Remetente**: `Smtp:Remetente` do appsettings.
 - **Quando sai**: depois do commit do cadastro, e no login com a senha certa de conta sem confirmação (no máximo um a cada 5 minutos).
