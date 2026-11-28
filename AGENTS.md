@@ -14,7 +14,7 @@ SaaS multitenant de agendamento e gestão para estéticas. Produto: [`docs/PRD.m
 ## Regras que não se quebram
 1. **Isolamento de tenant**
    - Toda entidade de dados de estabelecimento implementa `ITenantOwned` e tem `TenantId`.
-   - Nunca use `IgnoreQueryFilters()` fora da área `Plataforma`.
+   - Nunca use `IgnoreQueryFilters()` fora da área `Plataforma`. Lá, ignore só o filtro de tenant (`IgnoreQueryFilters([SaasEsteticaDbContext.FiltroDoTenant])`), em código dentro de uma pasta `Plataforma`; um teste de arquitetura confere.
    - Índices e chaves únicas começam por `TenantId`.
    - Tabela nova entra na política de Row-Level Security (`database/seguranca/`).
    - Toda entidade nova precisa passar no teste de isolamento (`tests/SaasEstetica.IntegrationTests/Isolamento`).
