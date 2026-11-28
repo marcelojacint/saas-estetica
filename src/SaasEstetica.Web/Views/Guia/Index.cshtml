@@ -1,0 +1,139 @@
+@model SaasEstetica.Web.Models.Guia.ExemploDeFormulario
+@{
+    Layout = "_LayoutPainel";
+    ViewData["Title"] = "Guia de componentes";
+    ViewData[MenuDoPainel.ChaveViewData] = "inicio";
+}
+
+<div class="cabecalho-pagina">
+    <div>
+        <h1>Guia de componentes</h1>
+        <p>Os componentes do DESIGN.md no layout do painel. Esta página não existe em produção.</p>
+    </div>
+    <a class="botao botao--primario" href="~/guia/pagina-publica"><icone nome="agenda" /> Ver a página pública</a>
+</div>
+
+<section class="guia__secao" aria-labelledby="guia-tipografia">
+    <h2 id="guia-tipografia">Tipografia</h2>
+    <div class="cartao">
+        <p class="guia__titulo-exemplo">Agenda de hoje</p>
+        <h3>Título de seção</h3>
+        <p>Texto corrido em 16px, com altura de linha 1,5. É o tamanho de tudo que a equipe lê o dia inteiro.</p>
+        <p class="texto-suave">Texto secundário, para datas, legendas e explicações curtas.</p>
+    </div>
+</section>
+
+<section class="guia__secao" aria-labelledby="guia-botoes">
+    <h2 id="guia-botoes">Botões</h2>
+    <div class="grupo-botoes">
+        <button type="button" class="botao botao--primario">Salvar</button>
+        <button type="button" class="botao botao--secundario">Cancelar</button>
+        <button type="button" class="botao botao--texto">Ver detalhes</button>
+        <button type="button" class="botao botao--perigo">Excluir</button>
+        <button type="button" class="botao botao--primario" aria-busy="true" aria-disabled="true">Salvando…</button>
+        <button type="button" class="botao botao--primario" disabled>Indisponível</button>
+        <button type="button" class="botao botao--icone" aria-label="Buscar cliente"><icone nome="buscar" /></button>
+    </div>
+</section>
+
+<section class="guia__secao" aria-labelledby="guia-formulario">
+    <h2 id="guia-formulario">Formulário</h2>
+    <form class="formulario cartao" method="get" novalidate>
+        <div asp-validation-summary="ModelOnly" class="resumo-de-erros"></div>
+
+        <div class="campo">
+            <label asp-for="Nome"></label>
+            <input asp-for="Nome" autocomplete="name" />
+            <span asp-validation-for="Nome"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Celular"></label>
+            <input asp-for="Celular" type="tel" inputmode="tel" autocomplete="tel-national" aria-describedby="Celular-ajuda" />
+            <p id="Celular-ajuda" class="campo__ajuda">Com DDD. A recepção usa para falar com a cliente sobre o horário.</p>
+            <span asp-validation-for="Celular"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" type="email" autocomplete="email" />
+            <span asp-validation-for="Email"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Servico"></label>
+            <select asp-for="Servico">
+                <option value="">Escolha um serviço</option>
+                <option>Limpeza de pele</option>
+                <option>Design de sobrancelhas</option>
+                <option>Drenagem linfática</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Observacoes"></label>
+            <textarea asp-for="Observacoes" rows="3"></textarea>
+        </div>
+
+        <div class="campo campo--opcao">
+            <input asp-for="AceitaLembretes" />
+            <label asp-for="AceitaLembretes"></label>
+        </div>
+
+        <div class="grupo-botoes">
+            <button type="submit" class="botao botao--primario">Salvar cliente</button>
+            <button type="button" class="botao botao--secundario">Cancelar</button>
+        </div>
+    </form>
+</section>
+
+<section class="guia__secao" aria-labelledby="guia-tabela">
+    <h2 id="guia-tabela">Tabela</h2>
+    <div class="tabela-rolagem" role="region" aria-labelledby="tabela-legenda" tabindex="0">
+        <table class="tabela">
+            <caption id="tabela-legenda">Agendamentos de hoje</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Horário</th>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Serviço</th>
+                    <th scope="col">Profissional</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col" class="numero">Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>09:00</td><td>Mariana Costa</td><td>Limpeza de pele</td><td>Carla</td>
+                    <td><span class="etiqueta etiqueta--sucesso">Confirmado</span></td><td class="numero">R$ 150,00</td>
+                </tr>
+                <tr>
+                    <td>10:30</td><td>Juliana Alves</td><td>Design de sobrancelhas</td><td>Renata</td>
+                    <td><span class="etiqueta etiqueta--alerta">Pendente</span></td><td class="numero">R$ 60,00</td>
+                </tr>
+                <tr>
+                    <td>14:00</td><td>Patrícia Lima</td><td>Drenagem linfática</td><td>Carla</td>
+                    <td><span class="etiqueta">Cancelado</span></td><td class="numero">R$ 130,00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="guia__secao" aria-labelledby="guia-avisos">
+    <h2 id="guia-avisos">Avisos</h2>
+    <p>Aparecem no topo da tela depois de uma ação. Os de sucesso e informação somem sozinhos depois de alguns segundos; o de erro fica até alguém fechar. Os dois do topo desta página vieram do servidor, como num formulário de verdade.</p>
+    <div class="guia__avisos">
+        <partial name="_Aviso" model='new Aviso(TipoAviso.Sucesso, "Agendamento confirmado.")' />
+        <partial name="_Aviso" model='new Aviso(TipoAviso.Informacao, "O lembrete sai 24 horas antes do horário.")' />
+        <partial name="_Aviso" model='new Aviso(TipoAviso.Alerta, "Seu teste grátis acaba em 3 dias.")' />
+        <partial name="_Aviso" model='new Aviso(TipoAviso.Erro, "Não foi possível enviar o e-mail de confirmação.")' />
+    </div>
+</section>
+
+<section class="guia__secao" aria-labelledby="guia-vazio">
+    <h2 id="guia-vazio">Estado vazio</h2>
+    <partial name="_EstadoVazio" model='new EstadoVazio("agenda", "Nenhum agendamento hoje", "Quando a recepção ou as clientes marcarem horários, eles aparecem aqui.", "Novo agendamento", "#")' />
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,8 +1,10 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@inject IWebHostEnvironment Ambiente
+<main id="conteudo" class="boas-vindas" tabindex="-1">
+    <p class="marca">@Produto.Value.Nome</p>
+    <h1>Agenda e gestão para estéticas</h1>
+    <p>A agenda da equipe e a página de agendamento online ainda estão em construção.</p>
+    @if (!Ambiente.IsProduction())
+    {
+        <p><a href="~/guia">Ver o guia de componentes</a></p>
+    }
+</main>

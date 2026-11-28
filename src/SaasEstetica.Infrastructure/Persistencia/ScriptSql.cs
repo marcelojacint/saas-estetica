@@ -5,6 +5,7 @@ namespace SaasEstetica.Infrastructure.Persistencia;
 /// </summary>
 public static class ScriptSql
 {
+    /// <summary>Lê um script de database/ pronto para o migrationBuilder.Sql.</summary>
     /// <param name="caminho">Caminho dentro de database/, por exemplo "seguranca/schema.sql".</param>
     /// <returns>
     /// O script dentro de EXEC(N'...'). O script idempotente das migrations põe cada comando num

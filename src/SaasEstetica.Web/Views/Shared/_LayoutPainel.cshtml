@@ -1,0 +1,54 @@
+@* Painel da equipe: menu lateral a partir de 1024px; abaixo disso, barra no topo e menu inferior. *@
+@{
+    Layout = "_Layout";
+    var ativo = ViewData[MenuDoPainel.ChaveViewData] as string;
+    var noMenuInferior = MenuDoPainel.Itens.Take(MenuDoPainel.ItensNoMenuInferior);
+    var emMais = MenuDoPainel.Itens.Skip(MenuDoPainel.ItensNoMenuInferior);
+}
+<div class="painel">
+    <aside class="painel__lateral">
+        <a class="marca" href="~/">@Produto.Value.Nome</a>
+        <nav aria-label="Menu principal">
+            <ul class="menu" role="list">
+                @foreach (var item in MenuDoPainel.Itens)
+                {
+                    <li><a class="menu__item" href="@item.Url" aria-current="@(item.Id == ativo ? "page" : null)"><icone nome="@item.Id" /> @item.Texto</a></li>
+                }
+            </ul>
+        </nav>
+    </aside>
+
+    <header class="painel__topo">
+        <a class="marca" href="~/">@Produto.Value.Nome</a>
+    </header>
+
+    <main id="conteudo" class="painel__conteudo" tabindex="-1">
+        @RenderBody()
+    </main>
+
+    <nav class="menu-inferior" aria-label="Menu principal">
+        <ul role="list">
+            @foreach (var item in noMenuInferior)
+            {
+                <li><a class="menu-inferior__item" href="@item.Url" aria-current="@(item.Id == ativo ? "page" : null)"><icone nome="@item.Id" /><span>@item.Texto</span></a></li>
+            }
+            <li><button type="button" class="menu-inferior__item" data-abrir="menu-mais" aria-haspopup="dialog"><icone nome="mais" /><span>Mais</span></button></li>
+        </ul>
+    </nav>
+
+    <dialog id="menu-mais" class="folha" aria-labelledby="menu-mais-titulo">
+        <div class="folha__cabecalho">
+            <h2 id="menu-mais-titulo" class="folha__titulo">Mais opções</h2>
+            <button type="button" class="botao botao--icone" data-fechar aria-label="Fechar"><icone nome="fechar" /></button>
+        </div>
+        <ul class="menu" role="list">
+            @foreach (var item in emMais)
+            {
+                <li><a class="menu__item" href="@item.Url" aria-current="@(item.Id == ativo ? "page" : null)"><icone nome="@item.Id" /> @item.Texto</a></li>
+            }
+        </ul>
+    </dialog>
+</div>
+
+@section Estilos { @await RenderSectionAsync("Estilos", required: false) }
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }
