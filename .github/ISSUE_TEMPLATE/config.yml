@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: PRD do produto
+    url: https://github.com/marcelojacint/saas-estetica/blob/main/docs/PRD.md
+    about: Leia o PRD antes de abrir uma história nova.

@@ -1,0 +1,1335 @@
+# Backlog do SaaS Estética: semente dos cards do GitHub.
+#
+# Como funciona:
+# - O workflow "Backlog → GitHub" (.github/workflows/backlog-bootstrap.yml) lê este arquivo e cria
+#   labels, milestones, issues (épicos e histórias), vínculos de sub-issue e o GitHub Project.
+# - É idempotente: cada card leva um marcador "backlog-id" no corpo. Rodar de novo só cria o que falta.
+# - Depois de criado, o card vive no GitHub. Editar aqui NÃO altera cards existentes; serve para
+#   acrescentar cards novos (novo id).
+#
+# Campos de cada item:
+#   id, titulo, tipo (história | tarefa técnica | spike), areas, prioridade (P0..P3),
+#   estimativa (pontos 1, 2, 3, 5, 8), milestone (opcional, herda do épico),
+#   historia ("Como..., quero..., para...") ou descricao, criterios (lista), notas (opcional), prd (seção).
+
+projeto:
+  titulo: "SaaS Estética — Roadmap"
+  descricao: "Roadmap e quadro de trabalho do SaaS de agendamento e gestão para estéticas."
+  readme: |
+    Quadro de trabalho do SaaS Estética.
+
+    **Fluxo:** Backlog → Refinamento → Pronto → Em desenvolvimento → Em revisão → Em teste → Concluído.
+    Regras de cada coluna, Definition of Ready e Definition of Done: docs/fluxo-de-trabalho.md no repositório.
+
+    **Prioridade:** P0 sem isso não lança · P1 MVP logo após o piloto · P2 Fase 2 · P3 Fase 3.
+    **Estimativa:** pontos de esforço (1, 2, 3, 5, 8). Card de 8 pontos deve ser quebrado no refinamento.
+  status:
+    - { nome: "Backlog", cor: GRAY, descricao: "Ideia registrada, ainda não refinada" }
+    - { nome: "Refinamento", cor: PURPLE, descricao: "Sendo detalhado: critérios, spec e estimativa" }
+    - { nome: "Pronto", cor: BLUE, descricao: "Atende a Definition of Ready e pode ser puxado" }
+    - { nome: "Em desenvolvimento", cor: YELLOW, descricao: "Branch ou PR em rascunho aberto" }
+    - { nome: "Em revisão", cor: ORANGE, descricao: "PR pronto para revisão; CI precisa estar verde" }
+    - { nome: "Em teste", cor: PINK, descricao: "Merge feito; QA valida em homologação" }
+    - { nome: "Concluído", cor: GREEN, descricao: "QA aprovou e o card foi fechado" }
+  prioridades:
+    - { nome: "P0", cor: RED, descricao: "Crítico: sem isso não lança" }
+    - { nome: "P1", cor: ORANGE, descricao: "Importante no MVP, pode vir logo após o piloto" }
+    - { nome: "P2", cor: YELLOW, descricao: "Fase 2" }
+    - { nome: "P3", cor: GRAY, descricao: "Fase 3" }
+
+labels:
+  - { nome: "tipo: épico", cor: "5319e7", descricao: "Agrupa histórias de um mesmo tema" }
+  - { nome: "tipo: história", cor: "1d76db", descricao: "Entrega de valor para um usuário" }
+  - { nome: "tipo: tarefa técnica", cor: "0e8a16", descricao: "Trabalho técnico sem tela própria" }
+  - { nome: "tipo: spike", cor: "fbca04", descricao: "Investigação com prazo curto e conclusão escrita" }
+  - { nome: "tipo: bug", cor: "d73a4a", descricao: "Algo não funciona como deveria" }
+  - { nome: "área: backend", cor: "c5def5", descricao: "Domain, Application, Infrastructure" }
+  - { nome: "área: frontend", cor: "bfdadc", descricao: "Views, CSS, JavaScript" }
+  - { nome: "área: banco de dados", cor: "d4c5f9", descricao: "Modelagem, migrations, procedures, RLS" }
+  - { nome: "área: devops", cor: "fef2c0", descricao: "CI/CD, ambientes, observabilidade" }
+  - { nome: "área: ux/ui", cor: "f9d0c4", descricao: "Fluxos, layout, textos de interface" }
+  - { nome: "área: segurança", cor: "b60205", descricao: "Isolamento, LGPD, OWASP" }
+  - { nome: "área: qa", cor: "0052cc", descricao: "Testes automatizados e validação" }
+  - { nome: "área: produto", cor: "e99695", descricao: "Regras de negócio, preço, decisões" }
+  - { nome: "prioridade: P0", cor: "b60205", descricao: "Crítico: sem isso não lança" }
+  - { nome: "prioridade: P1", cor: "d93f0b", descricao: "Importante no MVP" }
+  - { nome: "prioridade: P2", cor: "fbca04", descricao: "Fase 2" }
+  - { nome: "prioridade: P3", cor: "c2e0c6", descricao: "Fase 3" }
+  - { nome: "bloqueado", cor: "000000", descricao: "Depende de algo externo ou de outro card" }
+
+milestones:
+  - { titulo: "M0 — Fundação", descricao: "Solução .NET, CI, banco, multitenancy e identidade. Saída: app vazio com login e isolamento testado." }
+  - { titulo: "M1 — MVP Operação", descricao: "Estabelecimento, profissionais, serviços, clientes e agenda interna." }
+  - { titulo: "M2 — MVP Online e Cobrança", descricao: "Página pública, portal da cliente, e-mails, assinatura, LGPD. Saída: piloto pago." }
+  - { titulo: "M3 — Fase 2 Retenção", descricao: "WhatsApp, sinal Pix, pacotes, anamnese, lista de espera, recursos." }
+  - { titulo: "M4 — Fase 3 Escala", descricao: "Financeiro, comissões, estoque, multiunidade, banco dedicado." }
+
+epicos:
+  # ───────────────────────────── M0 ─────────────────────────────
+  - id: E01
+    titulo: "Fundação técnica e DevOps"
+    milestone: "M0 — Fundação"
+    prioridade: P0
+    descricao: "Base do projeto: solução .NET 10 em Clean Architecture, CI, ambiente local, persistência, layout base, observabilidade e deploy em homologação."
+    historias:
+      - id: E01-01
+        titulo: "Estruturar solução .NET 10 em Clean Architecture"
+        tipo: tarefa técnica
+        areas: [backend, devops]
+        prioridade: P0
+        estimativa: 2
+        descricao: "Revisar e completar o esqueleto da solução criado no commit inicial (Domain, Application, Infrastructure, Web e três projetos de teste)."
+        criterios:
+          - "Referências entre projetos seguem a regra Web → Application → Domain e Infrastructure → Application"
+          - "Directory.Build.props com Nullable, ImplicitUsings e TreatWarningsAsErrors"
+          - "Directory.Packages.props com gerenciamento central de versões de pacotes"
+          - "dotnet build e dotnet test passam localmente e no CI"
+          - "README explica como rodar o projeto do zero"
+        prd: "9.1"
+      - id: E01-02
+        titulo: "Pipeline de CI no GitHub Actions"
+        tipo: tarefa técnica
+        areas: [devops]
+        prioridade: P0
+        estimativa: 2
+        descricao: "Garantir que todo PR compile, rode os testes e passe pelas análises de segurança antes do merge."
+        criterios:
+          - "Workflow CI roda build e testes (exceto E2E) em todo push na main e em todo PR"
+          - "Resultados de testes e cobertura publicados como artefato"
+          - "CodeQL e Dependency Review ativos"
+          - "Branch protection na main: exige CI verde e 1 aprovação"
+        notas: "Workflows base já estão em .github/workflows. Falta configurar a branch protection."
+        prd: "8"
+      - id: E01-03
+        titulo: "Ambiente local com Docker Compose (SQL Server + Mailpit)"
+        tipo: tarefa técnica
+        areas: [devops]
+        prioridade: P0
+        estimativa: 2
+        descricao: "Subir as dependências de desenvolvimento com um comando."
+        criterios:
+          - "docker compose up sobe SQL Server 2022 e Mailpit (captura de e-mails)"
+          - "appsettings.Development.json aponta para os serviços do compose"
+          - "Script de seed cria um tenant de demonstração com dados fictícios"
+        prd: "9.1"
+      - id: E01-04
+        titulo: "Persistência base: DbContext, migrations e convenções"
+        tipo: tarefa técnica
+        areas: [banco de dados, backend]
+        prioridade: P0
+        estimativa: 3
+        descricao: "Configurar EF Core 10 com SQL Server e as convenções que todas as entidades vão seguir."
+        criterios:
+          - "Ids Guid gerados pela aplicação com Guid.CreateVersion7()"
+          - "Datas em datetimeoffset (UTC) e campos de auditoria CriadoEm/AtualizadoEm preenchidos por interceptador"
+          - "Migrations no projeto Infrastructure, com script idempotente gerado no CI"
+          - "Pasta database/ versionando procedures e scripts de segurança, aplicados via migration"
+        prd: "9.1"
+      - id: E01-05
+        titulo: "Layout base do painel e da página pública"
+        tipo: história
+        areas: [ux/ui, frontend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **dona da estética**, quero **um painel limpo e fácil de usar no celular**, para **trabalhar de qualquer lugar sem me perder**."
+        criterios:
+          - "DESIGN.md com paleta, tipografia, espaçamentos e componentes base"
+          - "Layout do painel com menu lateral (desktop) e menu inferior (celular)"
+          - "Componentes: botões, formulários, tabela, toast para notificações do Notification Pattern, estado vazio"
+          - "Layout público separado, que aceita logo e cor principal do tenant"
+          - "Contraste WCAG AA conferido nas telas base"
+        notas: "Usar a skill de design já instalada e as skills de design do radar (ver docs/ia/skills-e-agentes.md)."
+        prd: "8"
+      - id: E01-06
+        titulo: "Observabilidade: logs estruturados e health checks"
+        tipo: tarefa técnica
+        areas: [devops]
+        prioridade: P1
+        estimativa: 2
+        descricao: "Conseguir investigar problemas em produção sem expor dados pessoais."
+        criterios:
+          - "Logs estruturados com TenantId, UserId e CorrelationId em todas as requisições"
+          - "Nenhum dado pessoal (nome, telefone, e-mail) em texto aberto nos logs"
+          - "Endpoint /health com verificação de banco"
+          - "Alerta de erros 5xx configurado no ambiente de homologação"
+        prd: "8"
+      - id: E01-07
+        titulo: "Deploy automático em homologação"
+        tipo: tarefa técnica
+        areas: [devops]
+        prioridade: P1
+        estimativa: 3
+        descricao: "Todo merge na main publica em homologação para o QA validar os cards da coluna Em teste."
+        criterios:
+          - "Workflow de deploy roda após o CI verde na main"
+          - "Migrations aplicadas automaticamente antes da troca de versão"
+          - "Segredos vêm dos environments do GitHub, nunca do repositório"
+          - "URL de homologação registrada no README"
+        prd: "9.1"
+      - id: E01-08
+        titulo: "Testes E2E com Playwright .NET no pipeline"
+        tipo: tarefa técnica
+        areas: [qa]
+        prioridade: P1
+        estimativa: 3
+        descricao: "Automatizar os fluxos J1 a J3 do PRD rodando contra homologação."
+        criterios:
+          - "Projeto SaasEstetica.E2E com Playwright + NUnit e Page Objects"
+          - "Testes marcados com [Category(\"E2E\")], fora do CI de PR"
+          - "Workflow E2E roda após o deploy em homologação e sob demanda"
+          - "Trace e vídeo dos testes que falharem publicados como artefato"
+        prd: "7"
+
+  - id: E02
+    titulo: "Multitenancy e plataforma"
+    milestone: "M0 — Fundação"
+    prioridade: P0
+    descricao: "Banco único com TenantId, três barreiras de isolamento, catálogo de tenants preparado para banco dedicado, onboarding e painel da plataforma."
+    historias:
+      - id: E02-01
+        titulo: "Catálogo de tenants e contexto do tenant por requisição"
+        tipo: tarefa técnica
+        areas: [backend]
+        prioridade: P0
+        estimativa: 3
+        descricao: "Toda requisição sabe a qual estabelecimento pertence."
+        criterios:
+          - "Tabela Tenants (Id, Slug, Nome, Status, Fuso, BancoDedicado, CriadoEm)"
+          - "ITenantContext disponível por injeção de dependência"
+          - "Painel resolve o tenant pela claim tenant_id; páginas públicas pelo slug da URL"
+          - "Slug inexistente retorna 404; tenant suspenso mostra página neutra"
+          - "Área Plataforma roda sem tenant"
+        prd: "9.3"
+      - id: E02-02
+        titulo: "Filtro global e interceptador de gravação por TenantId"
+        tipo: tarefa técnica
+        areas: [backend, segurança]
+        prioridade: P0
+        estimativa: 3
+        descricao: "Primeira e segunda barreiras de isolamento no EF Core."
+        criterios:
+          - "Toda entidade ITenantOwned recebe HasQueryFilter por convenção"
+          - "Insert preenche TenantId automaticamente"
+          - "Update ou delete de entidade de outro tenant lança exceção e gera log de segurança"
+          - "Tentativa de alterar TenantId lança exceção"
+          - "IgnoreQueryFilters só é usado na área Plataforma (regra documentada no AGENTS.md)"
+        prd: "9.2"
+      - id: E02-03
+        titulo: "Row-Level Security no SQL Server com SESSION_CONTEXT"
+        tipo: tarefa técnica
+        areas: [banco de dados, segurança]
+        prioridade: P0
+        estimativa: 3
+        descricao: "Terceira barreira: o próprio banco recusa linhas de outro tenant, inclusive em procedures e Dapper."
+        criterios:
+          - "DbConnectionInterceptor executa sp_set_session_context com TenantId ao abrir a conexão"
+          - "Função de predicado e SECURITY POLICY com FILTER e BLOCK em todas as tabelas com TenantId"
+          - "Script que gera a política a partir das tabelas existentes, para não esquecer tabela nova"
+          - "Sessão da Plataforma usa a flag de bypass explícita e auditada"
+        prd: "9.2"
+      - id: E02-04
+        titulo: "Testes automatizados de isolamento entre tenants"
+        tipo: tarefa técnica
+        areas: [qa, segurança]
+        prioridade: P0
+        estimativa: 3
+        descricao: "Garantia automática de que nenhum tenant enxerga dados de outro."
+        criterios:
+          - "Testes de integração com SQL Server real via Testcontainers"
+          - "Para cada entidade ITenantOwned (descoberta por reflexão): dados em A e B, consulta como A não retorna B"
+          - "Mesmo teste via SQL direto (Dapper) para validar o RLS"
+          - "Entidade nova sem filtro faz o teste falhar"
+          - "Roda no CI de todo PR"
+        prd: "8"
+      - id: E02-05
+        titulo: "Resolver de conexão por tenant (preparar banco dedicado)"
+        tipo: tarefa técnica
+        areas: [backend, banco de dados]
+        prioridade: P1
+        estimativa: 2
+        descricao: "Deixar pronto o ponto de extensão para um tenant usar banco próprio no futuro."
+        criterios:
+          - "ITenantConnectionResolver devolve a connection string do banco compartilhado ou do dedicado"
+          - "Cache com invalidação quando o catálogo muda"
+          - "Teste de integração com dois bancos: tenant dedicado lê e grava só no banco dele"
+        prd: "9.2"
+      - id: E02-06
+        titulo: "Cadastro público do estabelecimento"
+        tipo: história
+        areas: [backend, frontend, produto]
+        prioridade: P0
+        estimativa: 5
+        historia: "Como **dona de uma estética**, quero **criar minha conta sozinha**, para **começar a usar o sistema na hora, sem falar com vendedor**."
+        criterios:
+          - "Formulário: nome do estabelecimento, slug sugerido a partir do nome, nome, e-mail, celular e senha da dona"
+          - "Slug único, só com letras minúsculas, números e hífen; palavras reservadas bloqueadas (painel, plataforma, api…)"
+          - "Aceite dos termos e da política registrado com versão e data"
+          - "Cria tenant em Teste, usuário Dono e assinatura de teste de 14 dias numa única transação"
+          - "E-mail de confirmação enviado; acesso ao painel liberado após confirmar"
+        prd: "6.1"
+      - id: E02-07
+        titulo: "Assistente de configuração inicial"
+        tipo: história
+        areas: [ux/ui, frontend]
+        prioridade: P1
+        estimativa: 5
+        historia: "Como **dona que acabou de se cadastrar**, quero **um passo a passo curto**, para **deixar a agenda funcionando em poucos minutos**."
+        criterios:
+          - "4 passos: dados do espaço, horário de funcionamento, primeiros serviços, equipe"
+          - "Sugestões de serviços prontas por categoria (ver E07-02)"
+          - "Dá para pular e voltar depois; progresso salvo"
+          - "Ao final, mostra o link público pronto para copiar e colocar na bio do Instagram"
+        prd: "7"
+      - id: E02-08
+        titulo: "Painel da plataforma: tenants e status"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P1
+        estimativa: 3
+        milestone: "M2 — MVP Online e Cobrança"
+        historia: "Como **admin da plataforma**, quero **ver todos os estabelecimentos e a situação de cada um**, para **dar suporte e acompanhar a receita**."
+        criterios:
+          - "Lista com nome, slug, status, plano, profissionais cobrados, data de criação e MRR"
+          - "Filtros por status e busca por nome ou slug"
+          - "Detalhe do tenant sem dados de clientes finais"
+          - "Toda visualização de detalhe registrada na auditoria"
+        prd: "6.1"
+
+  - id: E03
+    titulo: "Identidade e acesso"
+    milestone: "M0 — Fundação"
+    prioridade: P0
+    descricao: "Login, papéis, permissões e convites, com usuários pertencendo a um tenant."
+    historias:
+      - id: E03-01
+        titulo: "Login, logout e recuperação de senha por tenant"
+        tipo: história
+        areas: [backend, segurança]
+        prioridade: P0
+        estimativa: 5
+        historia: "Como **usuária do sistema**, quero **entrar com e-mail e senha e recuperar a senha se esquecer**, para **acessar com segurança**."
+        criterios:
+          - "ASP.NET Core Identity com TenantId no usuário e índice único (TenantId, NormalizedEmail)"
+          - "O mesmo e-mail pode existir em estabelecimentos diferentes"
+          - "Bloqueio de 15 minutos após 5 tentativas erradas"
+          - "Recuperação de senha por link com validade de 1 hora"
+          - "Cookies Secure, HttpOnly e SameSite=Lax"
+        prd: "6.2"
+      - id: E03-02
+        titulo: "Papéis e políticas de autorização"
+        tipo: tarefa técnica
+        areas: [backend, segurança]
+        prioridade: P0
+        estimativa: 3
+        descricao: "Controlar o que cada papel pode fazer usando políticas, não checagem solta de papel."
+        criterios:
+          - "Papéis: Plataforma, Dono, Recepcao, Profissional, Cliente"
+          - "Políticas nomeadas (PodeGerenciarEquipe, PodeGerenciarAssinatura, PodeVerTodaAgenda…)"
+          - "Matriz de permissões documentada em docs/permissoes.md"
+          - "Testes garantem que Profissional só vê a própria agenda e Recepção não acessa assinatura"
+        prd: "6.2"
+      - id: E03-03
+        titulo: "Convite de membro da equipe por e-mail"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 3
+        milestone: "M1 — MVP Operação"
+        historia: "Como **dona**, quero **convidar minha recepcionista e minhas profissionais por e-mail**, para **cada uma ter o próprio acesso**."
+        criterios:
+          - "Convite com papel definido e link que expira em 72 horas"
+          - "Ao aceitar, a pessoa define a senha e já entra no tenant certo"
+          - "Reenviar e cancelar convite pendente"
+        prd: "6.2"
+      - id: E03-04
+        titulo: "Autenticação em dois fatores opcional para a equipe"
+        tipo: história
+        areas: [backend, segurança]
+        prioridade: P1
+        estimativa: 3
+        milestone: "M2 — MVP Online e Cobrança"
+        historia: "Como **dona**, quero **ativar a verificação em duas etapas**, para **proteger os dados das minhas clientes**."
+        criterios:
+          - "2FA por app autenticador (TOTP) com códigos de recuperação"
+          - "Dona pode exigir 2FA para toda a equipe"
+        prd: "6.2"
+
+  # ───────────────────────────── M1 ─────────────────────────────
+  - id: E05
+    titulo: "Configurações do estabelecimento"
+    milestone: "M1 — MVP Operação"
+    prioridade: P0
+    descricao: "Dados, identidade visual, horário de funcionamento e regras de agendamento de cada estética."
+    historias:
+      - id: E05-01
+        titulo: "Dados e identidade visual do estabelecimento"
+        tipo: história
+        areas: [frontend, backend]
+        prioridade: P0
+        estimativa: 2
+        historia: "Como **dona**, quero **cadastrar logo, endereço, contatos e a cor da minha marca**, para **a página de agendamento ter a cara do meu espaço**."
+        criterios:
+          - "Nome, logo (até 2 MB, redimensionado), endereço, telefone/WhatsApp, Instagram e cor principal"
+          - "Pré-visualização de como fica na página pública"
+          - "Cor principal validada para manter contraste legível"
+        prd: "6.4"
+      - id: E05-02
+        titulo: "Horário de funcionamento e feriados"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **dona**, quero **definir em que dias e horários o espaço abre**, para **ninguém agendar quando estou fechada**."
+        criterios:
+          - "Horário por dia da semana, com mais de um intervalo por dia"
+          - "Feriados nacionais pré-carregados, que a dona pode desmarcar"
+          - "Dias fechados avulsos (reforma, viagem)"
+          - "Mudar o horário não apaga agendamentos já feitos; mostra aviso dos que ficaram fora do horário"
+        prd: "6.4"
+      - id: E05-03
+        titulo: "Regras de agendamento configuráveis"
+        tipo: história
+        areas: [backend, produto]
+        prioridade: P0
+        estimativa: 2
+        historia: "Como **dona**, quero **definir antecedência mínima, prazo de cancelamento e se aprovo os agendamentos online**, para **a agenda funcionar do meu jeito**."
+        criterios:
+          - "Intervalo da grade (5, 10, 15, 30 min; padrão 15)"
+          - "Antecedência mínima (padrão 2 h) e janela máxima (padrão 60 dias)"
+          - "Prazo para a cliente cancelar ou remarcar sozinha (padrão 24 h)"
+          - "Agendamento online entra Confirmado ou Pendente de aprovação"
+        prd: "6.4"
+
+  - id: E06
+    titulo: "Profissionais e escalas"
+    milestone: "M1 — MVP Operação"
+    prioridade: P0
+    descricao: "Equipe que atende, com jornada, ausências e serviços que cada uma executa."
+    historias:
+      - id: E06-01
+        titulo: "Cadastro de profissionais"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **dona**, quero **cadastrar as profissionais que atendem**, para **cada uma ter a própria coluna na agenda**."
+        criterios:
+          - "Nome, foto, especialidades, cor na agenda e indicador agendável"
+          - "Ativar ou desativar, sem apagar o histórico"
+          - "Vínculo opcional com um usuário de login (papel Profissional)"
+          - "Ativar profissional agendável além do incluído no plano dispara o fluxo do E04-05"
+        prd: "6.5"
+      - id: E06-02
+        titulo: "Jornada de trabalho por dia da semana"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **dona**, quero **definir os dias e horários de cada profissional**, para **a agenda só oferecer horários em que ela está**."
+        criterios:
+          - "Jornada por dia da semana com intervalo (almoço)"
+          - "Jornada precisa estar dentro do horário de funcionamento, com aviso se não estiver"
+          - "Copiar jornada de um dia para os outros"
+        prd: "6.5"
+      - id: E06-03
+        titulo: "Ausências e bloqueios da profissional"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 2
+        historia: "Como **recepcionista**, quero **registrar férias, folgas e compromissos da profissional**, para **não marcar cliente quando ela não está**."
+        criterios:
+          - "Ausência de dia inteiro ou de período, com motivo opcional"
+          - "Se já houver agendamentos no período, lista para remarcar antes de salvar"
+        prd: "6.5"
+      - id: E06-04
+        titulo: "Serviços por profissional com preço e duração próprios"
+        tipo: história
+        areas: [backend]
+        prioridade: P1
+        estimativa: 2
+        historia: "Como **dona**, quero **dizer quais serviços cada profissional faz e se o preço ou o tempo dela é diferente**, para **a agenda e o preço saírem certos**."
+        criterios:
+          - "Marcar serviços executados por profissional"
+          - "Preço e duração opcionais por profissional; sem valor, usa o do serviço"
+          - "Agendamento online só mostra profissionais habilitadas para o serviço escolhido"
+        prd: "6.5"
+
+  - id: E07
+    titulo: "Serviços e catálogo"
+    milestone: "M1 — MVP Operação"
+    prioridade: P0
+    descricao: "Catálogo de serviços do estabelecimento, com categorias e sugestões prontas."
+    historias:
+      - id: E07-01
+        titulo: "Categorias e serviços"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **dona**, quero **cadastrar meus serviços com duração e preço**, para **a agenda e a página pública mostrarem o que eu ofereço**."
+        criterios:
+          - "Categoria, nome, descrição, duração, preço, intervalo de preparo e orientações pré-atendimento"
+          - "Indicador se aparece no agendamento online"
+          - "Ordenação manual dentro da categoria"
+          - "Desativar serviço sem perder o histórico de agendamentos"
+        prd: "6.6"
+      - id: E07-02
+        titulo: "Sugestões de serviços por categoria"
+        tipo: história
+        areas: [produto, backend]
+        prioridade: P1
+        estimativa: 2
+        historia: "Como **dona começando agora**, quero **escolher serviços de uma lista pronta**, para **não precisar digitar tudo do zero**."
+        criterios:
+          - "Catálogo base: limpeza de pele, drenagem linfática, massagem modeladora, depilação, design de sobrancelhas, extensão de cílios, micropigmentação, peeling, manicure e pedicure"
+          - "Cada sugestão traz duração típica; o preço fica em branco para a dona preencher"
+          - "Usado no assistente de configuração (E02-07)"
+        prd: "6.6"
+      - id: E07-03
+        titulo: "Retorno sugerido após o serviço"
+        tipo: história
+        areas: [backend, produto]
+        prioridade: P2
+        estimativa: 2
+        milestone: "M3 — Fase 2 Retenção"
+        historia: "Como **esteticista**, quero **que o sistema lembre quando a cliente deve voltar**, para **não perder retoques e manutenções**."
+        criterios:
+          - "Serviço pode ter retorno sugerido em X dias"
+          - "Lista de clientes com retorno vencendo na semana"
+          - "Lembrete opcional para a cliente (e-mail ou WhatsApp)"
+        prd: "6.6"
+
+  - id: E08
+    titulo: "Clientes"
+    milestone: "M1 — MVP Operação"
+    prioridade: P0
+    descricao: "Cadastro, busca e histórico das clientes do estabelecimento."
+    historias:
+      - id: E08-01
+        titulo: "Cadastro e busca de clientes"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **recepcionista**, quero **achar uma cliente pelo nome ou celular em segundos**, para **agendar rápido enquanto falo com ela**."
+        criterios:
+          - "Nome e celular obrigatórios; e-mail, nascimento e observações opcionais"
+          - "Celular normalizado (E.164) e único por tenant"
+          - "Busca por nome (sem acento e sem diferenciar maiúsculas) ou celular, com resultado em menos de 300 ms"
+          - "Cadastro rápido direto do formulário de agendamento"
+        prd: "6.7"
+      - id: E08-02
+        titulo: "Histórico da cliente"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 2
+        historia: "Como **profissional**, quero **ver o que a cliente já fez antes de atendê-la**, para **dar continuidade ao tratamento**."
+        criterios:
+          - "Linha do tempo com agendamentos, serviços, profissional e status"
+          - "Contadores de atendimentos, faltas e cancelamentos"
+          - "Data da última visita e serviço mais frequente"
+        prd: "6.7"
+      - id: E08-03
+        titulo: "Importar clientes por planilha CSV"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P1
+        estimativa: 3
+        milestone: "M2 — MVP Online e Cobrança"
+        historia: "Como **dona que usava caderno ou outro sistema**, quero **importar minhas clientes de uma planilha**, para **não perder ninguém na mudança**."
+        criterios:
+          - "Modelo de planilha para baixar"
+          - "Pré-visualização com erros por linha antes de importar"
+          - "Duplicados por celular são ignorados e listados no relatório final"
+        prd: "6.7"
+      - id: E08-04
+        titulo: "Mesclar cadastros duplicados"
+        tipo: história
+        areas: [backend]
+        prioridade: P2
+        estimativa: 3
+        milestone: "M3 — Fase 2 Retenção"
+        historia: "Como **recepcionista**, quero **juntar duas fichas da mesma cliente**, para **o histórico ficar completo num lugar só**."
+        criterios:
+          - "Escolher o cadastro principal; agendamentos e consentimentos migram"
+          - "Operação registrada na auditoria"
+        prd: "6.7"
+
+  - id: E09
+    titulo: "Agenda interna"
+    milestone: "M1 — MVP Operação"
+    prioridade: P0
+    descricao: "Coração do produto: disponibilidade, reserva sem overbooking e as telas de agenda da equipe."
+    historias:
+      - id: E09-01
+        titulo: "Cálculo de disponibilidade"
+        tipo: tarefa técnica
+        areas: [backend]
+        prioridade: P0
+        estimativa: 5
+        descricao: "Calcular os horários livres de cada profissional para um serviço num dia."
+        criterios:
+          - "Disponibilidade = jornada − ausências − bloqueios − agendamentos ativos − horário fechado"
+          - "Considera duração do serviço (ou da profissional) mais o intervalo de preparo"
+          - "Respeita grade, antecedência mínima e janela máxima do tenant"
+          - "Calcula no fuso do tenant, inclusive em dias com mudança de horário"
+          - "Cobertura de testes unitários ≥ 90% na CalculadoraDisponibilidade, com casos de borda documentados"
+        prd: "9.4"
+      - id: E09-02
+        titulo: "Reserva de horário sem sobreposição (procedure transacional)"
+        tipo: tarefa técnica
+        areas: [banco de dados, backend]
+        prioridade: P0
+        estimativa: 5
+        descricao: "Impedir overbooking mesmo com duas pessoas clicando no mesmo horário ao mesmo tempo."
+        criterios:
+          - "dbo.sp_ReservarHorario verifica sobreposição com UPDLOCK, HOLDLOCK e insere na mesma transação"
+          - "Retorna código de resultado (OK, HorarioOcupado, ForaDaJornada…) convertido em notificação"
+          - "Índice (TenantId, ProfissionalId, Inicio) para a verificação"
+          - "Teste de concorrência: 20 reservas simultâneas no mesmo horário geram exatamente 1 sucesso"
+          - "Encaixe manual (E09-08) usa parâmetro explícito para permitir sobreposição"
+        prd: "9.4"
+      - id: E09-03
+        titulo: "Agenda do dia com colunas por profissional"
+        tipo: história
+        areas: [frontend, ux/ui]
+        prioridade: P0
+        estimativa: 5
+        historia: "Como **recepcionista**, quero **ver o dia de todas as profissionais lado a lado**, para **saber na hora onde cabe mais uma cliente**."
+        criterios:
+          - "Colunas por profissional, linhas na grade do tenant"
+          - "Cartão do agendamento com cliente, serviço, horário e cor por status"
+          - "Navegação por dia e atalho para hoje"
+          - "No celular, uma profissional por vez com troca por deslize ou seletor"
+          - "Profissional logada vê só a própria coluna"
+        prd: "6.8"
+      - id: E09-04
+        titulo: "Agenda da semana por profissional"
+        tipo: história
+        areas: [frontend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **profissional**, quero **ver minha semana inteira**, para **me organizar**."
+        criterios:
+          - "Visão de 7 dias de uma profissional"
+          - "Ausências e dias fechados destacados"
+        prd: "6.8"
+      - id: E09-05
+        titulo: "Criar agendamento pelo painel"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **recepcionista**, quero **marcar uma cliente escolhendo serviço, profissional e horário livre**, para **agendar sem erro**."
+        criterios:
+          - "Dado um serviço e uma profissional, quando escolho o dia, então só aparecem horários livres"
+          - "Clique num espaço vazio da agenda já abre o formulário preenchido"
+          - "Valor previsto copiado do serviço no momento da marcação"
+          - "Confirmação por e-mail para a cliente (E11-02)"
+        prd: "6.8"
+      - id: E09-06
+        titulo: "Ciclo de status do agendamento"
+        tipo: história
+        areas: [backend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **profissional**, quero **marcar quando a cliente chegou, foi atendida ou faltou**, para **o histórico e os relatórios ficarem certos**."
+        criterios:
+          - "Status: Pendente, Confirmado, EmAtendimento, Concluido, Cancelado, Faltou"
+          - "Só transições válidas (ex.: Concluido não volta para Pendente), validadas no Domain com Notification"
+          - "Cada mudança grava histórico com quem e quando"
+          - "Faltou só pode ser marcado depois do horário de início"
+        prd: "6.8"
+      - id: E09-07
+        titulo: "Remarcar e cancelar pelo painel"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 2
+        historia: "Como **recepcionista**, quero **remarcar ou cancelar um horário**, para **atender pedidos das clientes**."
+        criterios:
+          - "Remarcar usa a mesma validação de disponibilidade e reserva"
+          - "Cancelar exige motivo e registra quem cancelou (estabelecimento ou cliente)"
+          - "Cliente recebe e-mail de remarcação ou cancelamento"
+        prd: "6.8"
+      - id: E09-08
+        titulo: "Encaixe e bloqueio direto na agenda"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P1
+        estimativa: 2
+        milestone: "M2 — MVP Online e Cobrança"
+        historia: "Como **dona**, quero **encaixar uma cliente mesmo com horário ocupado e bloquear horários avulsos**, para **ter flexibilidade no dia a dia**."
+        criterios:
+          - "Encaixe pede confirmação explícita de sobreposição"
+          - "Bloqueio avulso com motivo, que some da disponibilidade online"
+        prd: "6.8"
+      - id: E09-09
+        titulo: "Arrastar e soltar para remarcar"
+        tipo: história
+        areas: [frontend, ux/ui]
+        prioridade: P1
+        estimativa: 5
+        milestone: "M2 — MVP Online e Cobrança"
+        historia: "Como **recepcionista**, quero **arrastar o agendamento para outro horário ou profissional**, para **remarcar em um gesto**."
+        criterios:
+          - "Arrastar valida disponibilidade antes de confirmar"
+          - "Funciona com mouse e toque"
+          - "Desfazer disponível por alguns segundos"
+        prd: "6.8"
+
+  # ───────────────────────────── M2 ─────────────────────────────
+  - id: E10
+    titulo: "Agendamento online e portal da cliente"
+    milestone: "M2 — MVP Online e Cobrança"
+    prioridade: P0
+    descricao: "Página pública do estabelecimento e fluxo para a cliente agendar, remarcar e cancelar sozinha."
+    historias:
+      - id: E10-01
+        titulo: "Página pública do estabelecimento"
+        tipo: história
+        areas: [frontend, ux/ui]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **cliente**, quero **abrir o link da estética e ver serviços, preços e endereço**, para **decidir o que agendar**."
+        criterios:
+          - "Rota /{slug} com logo, cor, endereço, contatos e serviços por categoria"
+          - "Carrega em menos de 2 s em 4G; nota de acessibilidade ≥ 90 no Lighthouse"
+          - "Metatags para compartilhar no WhatsApp e no Instagram (Open Graph)"
+          - "Tenant restrito ou suspenso mostra mensagem neutra, sem expor inadimplência"
+        prd: "6.9"
+      - id: E10-02
+        titulo: "Fluxo de agendamento online em 4 passos"
+        tipo: história
+        areas: [frontend, backend, ux/ui]
+        prioridade: P0
+        estimativa: 8
+        historia: "Como **cliente**, quero **agendar pelo celular em poucos toques**, para **não depender de resposta no WhatsApp**."
+        criterios:
+          - "Passos: serviço → profissional ou 'qualquer disponível' → dia e horário → identificação e confirmação"
+          - "Só mostra horários realmente livres (E09-01) e reserva com a procedure (E09-02)"
+          - "Se o horário for ocupado no meio do fluxo, avisa e sugere os próximos livres"
+          - "Respeita a regra Confirmado ou Pendente de aprovação do tenant"
+          - "Tela final com resumo, orientações pré-atendimento e botão de calendário"
+        notas: "Card de 8 pontos: quebrar no refinamento (seleção de serviço/profissional, seleção de horário, confirmação)."
+        prd: "6.9"
+      - id: E10-03
+        titulo: "Cadastro rápido e login da cliente"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **cliente**, quero **me identificar só com nome e celular na primeira vez**, para **agendar sem burocracia**."
+        criterios:
+          - "Primeira vez: nome, celular, e-mail e aceite da política; senha opcional"
+          - "Sem senha: acesso posterior por link mágico enviado por e-mail"
+          - "Cliente já cadastrada pela recepção é reconhecida pelo celular e confirma por e-mail"
+          - "Conta de cliente vale só para aquele estabelecimento (decisão do MVP)"
+        prd: "6.9"
+      - id: E10-04
+        titulo: "Meus agendamentos: remarcar e cancelar"
+        tipo: história
+        areas: [frontend, backend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **cliente**, quero **ver meus horários e remarcar ou cancelar sozinha**, para **resolver sem ligar**."
+        criterios:
+          - "Lista de próximos e anteriores"
+          - "Remarcar e cancelar só dentro do prazo configurado; fora dele, mostra o contato do estabelecimento"
+          - "Estabelecimento é avisado por e-mail e vê a mudança na agenda"
+        prd: "6.9"
+      - id: E10-05
+        titulo: "Adicionar agendamento ao calendário do celular"
+        tipo: história
+        areas: [backend]
+        prioridade: P1
+        estimativa: 1
+        historia: "Como **cliente**, quero **salvar o horário no meu calendário**, para **não esquecer**."
+        criterios:
+          - "Arquivo .ics com nome do serviço, endereço e lembrete de 2 h antes"
+          - "Link também no e-mail de confirmação"
+        prd: "6.9"
+      - id: E10-06
+        titulo: "Proteção contra abuso no agendamento público"
+        tipo: tarefa técnica
+        areas: [segurança, backend]
+        prioridade: P1
+        estimativa: 2
+        descricao: "Evitar robôs lotando a agenda ou criando cadastros falsos."
+        criterios:
+          - "Rate limiting por IP e por tenant nos endpoints públicos"
+          - "CAPTCHA invisível (Cloudflare Turnstile) no cadastro rápido"
+          - "Limite de agendamentos futuros por cliente (configurável, padrão 3)"
+        prd: "6.9"
+      - id: E10-07
+        titulo: "Entrar com Google (cliente)"
+        tipo: história
+        areas: [backend]
+        prioridade: P1
+        estimativa: 3
+        historia: "Como **cliente**, quero **entrar com minha conta Google**, para **não precisar criar senha**."
+        criterios:
+          - "Login externo Google vinculado à cliente do tenant pelo e-mail"
+          - "Funciona no navegador do Instagram (in-app browser) ou mostra alternativa"
+        prd: "6.9"
+
+  - id: E04
+    titulo: "Assinatura e cobrança"
+    milestone: "M2 — MVP Online e Cobrança"
+    prioridade: P0
+    descricao: "Planos, assinatura recorrente no Asaas, extra por profissional agendável, webhooks e inadimplência."
+    historias:
+      - id: E04-01
+        titulo: "Planos configuráveis pela plataforma"
+        tipo: história
+        areas: [backend, produto]
+        prioridade: P0
+        estimativa: 2
+        historia: "Como **admin da plataforma**, quero **cadastrar planos e preços no sistema**, para **mudar preço sem novo deploy**."
+        criterios:
+          - "Plano: nome, valor base, profissionais incluídos, valor por profissional adicional, ciclo (mensal ou anual)"
+          - "Mudança de preço vale só para novas assinaturas ou no próximo ciclo, nunca retroativa"
+        prd: "5.2"
+      - id: E04-02
+        titulo: "Integração com o Asaas: cliente e assinatura"
+        tipo: tarefa técnica
+        areas: [backend]
+        prioridade: P0
+        estimativa: 5
+        descricao: "Criar cliente e assinatura recorrente no Asaas atrás da interface IGatewayPagamento."
+        criterios:
+          - "IGatewayPagamento na Application e AsaasGateway na Infrastructure (HttpClient tipado com retry)"
+          - "Cria customer e subscription com cartão, boleto ou Pix"
+          - "Chave da API em segredo de ambiente; sandbox em dev e homologação"
+          - "Testes de contrato com respostas gravadas do sandbox"
+        prd: "5.5"
+      - id: E04-03
+        titulo: "Webhook do Asaas idempotente"
+        tipo: tarefa técnica
+        areas: [backend, segurança]
+        prioridade: P0
+        estimativa: 3
+        descricao: "Receber eventos de pagamento com segurança, sem processar o mesmo evento duas vezes."
+        criterios:
+          - "Endpoint valida o token de autenticação do webhook"
+          - "Evento bruto gravado em EventosGateway com índice único pelo id do evento"
+          - "Processamento assíncrono atualiza Fatura e Status do tenant"
+          - "Evento repetido responde 200 sem reprocessar"
+        prd: "5.4"
+      - id: E04-04
+        titulo: "Tela Minha assinatura"
+        tipo: história
+        areas: [frontend, backend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **dona**, quero **ver meu plano, quanto pago, as faturas e trocar o cartão**, para **ter controle da assinatura**."
+        criterios:
+          - "Plano, ciclo, profissionais cobrados, valor atual e próxima cobrança"
+          - "Lista de faturas com status e link de pagamento"
+          - "Trocar forma de pagamento e cancelar assinatura (com confirmação e motivo)"
+          - "Só o papel Dono acessa"
+        prd: "6.3"
+      - id: E04-05
+        titulo: "Cobrança do profissional adicional com pró-rata"
+        tipo: história
+        areas: [backend, produto]
+        prioridade: P0
+        estimativa: 5
+        historia: "Como **dona**, quero **saber exatamente quanto vou pagar a mais antes de ativar uma profissional**, para **não ter surpresa na fatura**."
+        criterios:
+          - "Dado um plano com 1 profissional incluído, quando ativo a 2ª agendável, então vejo o acréscimo mensal e o valor proporcional de hoje antes de confirmar"
+          - "Ao confirmar, é gerada cobrança avulsa pró-rata (por dias restantes do ciclo) e o valor da assinatura é atualizado para os próximos ciclos"
+          - "Desativar profissional reduz o valor a partir do próximo ciclo, sem reembolso"
+          - "Recepção e administradores nunca contam como profissional"
+          - "No teste grátis não há cobrança, mas vale o limite de 3 profissionais"
+        prd: "5.3"
+      - id: E04-06
+        titulo: "Regras de inadimplência: modo restrito e suspensão"
+        tipo: história
+        areas: [backend, produto]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **plataforma**, quero **restringir e depois suspender quem não paga**, para **proteger a receita sem apagar dados de ninguém**."
+        criterios:
+          - "Job diário: D+7 vencida → Restrito; D+30 → Suspenso"
+          - "Restrito: painel só leitura e agendamento online pausado com mensagem neutra"
+          - "Pagamento confirmado reativa na hora"
+          - "E-mails de aviso em D+0, D+5 e D+25"
+        prd: "5.4"
+      - id: E04-07
+        titulo: "Fim do teste grátis e conversão"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **dona em teste**, quero **ser avisada antes do fim do teste e assinar em poucos cliques**, para **não perder o que configurei**."
+        criterios:
+          - "Faixa no painel com dias restantes"
+          - "E-mails em D-3 e D-1"
+          - "Teste vencido sem assinatura: tenant fica Restrito até assinar"
+        prd: "5.1"
+
+  - id: E11
+    titulo: "Notificações"
+    milestone: "M2 — MVP Online e Cobrança"
+    prioridade: P0
+    descricao: "E-mails transacionais e lembretes enviados de forma confiável por outbox."
+    historias:
+      - id: E11-01
+        titulo: "Outbox e worker de envio"
+        tipo: tarefa técnica
+        areas: [backend]
+        prioridade: P0
+        estimativa: 3
+        descricao: "Garantir que nenhuma notificação se perca e que falha no provedor não quebre o agendamento."
+        criterios:
+          - "MensagensPendentes gravadas na mesma transação da operação"
+          - "BackgroundService envia com retry e backoff exponencial; após 5 falhas, marca como erro"
+          - "ICanalNotificacao com implementação de e-mail (SMTP ou API de provedor)"
+        prd: "6.10"
+      - id: E11-02
+        titulo: "E-mails de agendamento"
+        tipo: história
+        areas: [backend, ux/ui]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **cliente**, quero **receber a confirmação e as mudanças do meu agendamento por e-mail**, para **ter tudo registrado**."
+        criterios:
+          - "Modelos: confirmação, pendente de aprovação, aprovado, remarcado, cancelado"
+          - "Identidade do estabelecimento (logo e cor) no e-mail"
+          - "Textos revisados com a skill de humanização: tom próximo, sem cara de robô"
+          - "Link para Meus agendamentos e arquivo .ics"
+        prd: "6.10"
+      - id: E11-03
+        titulo: "Lembrete 24 horas antes"
+        tipo: história
+        areas: [backend]
+        prioridade: P0
+        estimativa: 2
+        historia: "Como **dona**, quero **que a cliente receba um lembrete no dia anterior**, para **diminuir as faltas**."
+        criterios:
+          - "Job envia lembrete 24 h antes (horário configurável) para agendamentos Confirmados"
+          - "Lembrete tem botões Confirmar presença e Remarcar"
+          - "Confirmação pelo link fica visível na agenda"
+        prd: "6.10"
+      - id: E11-04
+        titulo: "E-mails de assinatura e cobrança"
+        tipo: história
+        areas: [backend]
+        prioridade: P0
+        estimativa: 2
+        historia: "Como **dona**, quero **ser avisada sobre faturas, falhas de pagamento e fim do teste**, para **não ter o sistema bloqueado sem saber**."
+        criterios:
+          - "Modelos: boas-vindas, fim do teste, fatura gerada, pagamento confirmado, pagamento falhou, modo restrito, suspensão"
+        prd: "6.10"
+
+  - id: E12
+    titulo: "LGPD, segurança e auditoria"
+    milestone: "M2 — MVP Online e Cobrança"
+    prioridade: P0
+    descricao: "Termos, consentimentos, direitos do titular, auditoria e endurecimento de segurança antes do piloto."
+    historias:
+      - id: E12-01
+        titulo: "Termos de uso e política de privacidade versionados"
+        tipo: história
+        areas: [produto, backend]
+        prioridade: P0
+        estimativa: 2
+        historia: "Como **plataforma**, quero **versionar termos e política e registrar cada aceite**, para **cumprir a LGPD e provar o consentimento**."
+        criterios:
+          - "Documentos com versão e data de vigência"
+          - "Nova versão pede novo aceite no próximo login"
+          - "Termos deixam claro: estabelecimento é controlador, plataforma é operadora dos dados das clientes"
+        notas: "Texto final precisa de revisão jurídica."
+        prd: "6.12"
+      - id: E12-02
+        titulo: "Consentimentos da cliente"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P0
+        estimativa: 2
+        historia: "Como **cliente**, quero **escolher se recebo promoções**, para **receber só o que eu quero**."
+        criterios:
+          - "Consentimento de marketing separado do necessário para o agendamento"
+          - "Registro com data, versão do texto e origem (online ou recepção)"
+          - "Cliente pode revogar em Meus dados"
+        prd: "6.12"
+      - id: E12-03
+        titulo: "Exportar e excluir dados da cliente"
+        tipo: história
+        areas: [backend, segurança]
+        prioridade: P0
+        estimativa: 3
+        historia: "Como **cliente**, quero **baixar meus dados e pedir exclusão**, para **exercer meus direitos da LGPD**."
+        criterios:
+          - "Exportação em JSON e PDF com cadastro, agendamentos e consentimentos"
+          - "Exclusão anonimiza nome, contatos e observações; mantém registros financeiros agregados"
+          - "Estabelecimento recebe aviso do pedido; prazo e status registrados"
+        prd: "6.12"
+      - id: E12-04
+        titulo: "Trilha de auditoria"
+        tipo: tarefa técnica
+        areas: [backend, segurança]
+        prioridade: P0
+        estimativa: 3
+        descricao: "Saber quem fez o quê, inclusive quando a plataforma acessa dados de um tenant."
+        criterios:
+          - "Registra criação, alteração e exclusão de agendamento, cliente, serviço, profissional e configurações"
+          - "Guarda usuário, data, entidade, id e campos alterados (sem dados sensíveis em texto aberto)"
+          - "Todo acesso da área Plataforma a um tenant é auditado"
+          - "Tela de auditoria para a Dona filtrar por período e usuário"
+        prd: "6.12"
+      - id: E12-05
+        titulo: "Endurecimento de segurança (OWASP Top 10)"
+        tipo: tarefa técnica
+        areas: [segurança]
+        prioridade: P0
+        estimativa: 2
+        descricao: "Checklist de segurança aplicado antes do piloto."
+        criterios:
+          - "HTTPS e HSTS, CSP, X-Content-Type-Options e Referrer-Policy configurados"
+          - "Antiforgery em todos os POSTs (filtro global)"
+          - "Uploads validados por tipo e tamanho, armazenados fora da wwwroot"
+          - "Checklist OWASP Top 10 documentado em docs/seguranca.md"
+        prd: "8"
+      - id: E12-06
+        titulo: "Auditoria de segurança antes do piloto"
+        tipo: spike
+        areas: [segurança, qa]
+        prioridade: P1
+        estimativa: 3
+        descricao: "Rodar auditoria de código e teste de invasão automatizado em homologação antes de abrir para clientes pagantes."
+        criterios:
+          - "Auditoria de código com a security-audit-skill (Cloudflare) e relatório em docs/seguranca/"
+          - "Pentest automatizado (Strix) somente contra o ambiente de homologação"
+          - "Achados críticos e altos viram cards de bug P0"
+        prd: "8"
+
+  - id: E13
+    titulo: "Relatórios e painel"
+    milestone: "M2 — MVP Online e Cobrança"
+    prioridade: P1
+    descricao: "Indicadores do dia e relatórios básicos para a dona acompanhar o negócio."
+    historias:
+      - id: E13-01
+        titulo: "Início do painel com indicadores"
+        tipo: história
+        areas: [frontend, backend]
+        prioridade: P1
+        estimativa: 3
+        historia: "Como **dona**, quero **abrir o painel e ver como está o dia**, para **tomar decisões rápidas**."
+        criterios:
+          - "Agendamentos de hoje por status, ocupação da semana e faltas do mês"
+          - "Aniversariantes da semana"
+          - "Consultas otimizadas (procedure ou view indexada) com resposta abaixo de 500 ms"
+        prd: "6.11"
+      - id: E13-02
+        titulo: "Relatórios de atendimentos, faturamento estimado e faltas"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P1
+        estimativa: 5
+        historia: "Como **dona**, quero **ver atendimentos e faturamento por período, serviço e profissional**, para **entender o que dá mais resultado**."
+        criterios:
+          - "Filtros por período, profissional e serviço"
+          - "Atendimentos concluídos, faturamento estimado, taxa de faltas, clientes novas × recorrentes"
+          - "Exportação CSV"
+        prd: "6.11"
+
+  # ───────────────────────────── M3 ─────────────────────────────
+  - id: E14
+    titulo: "Pacotes de sessões"
+    milestone: "M3 — Fase 2 Retenção"
+    prioridade: P2
+    descricao: "Venda e controle de pacotes (ex.: 10 sessões de drenagem), muito comuns em estética."
+    historias:
+      - id: E14-01
+        titulo: "Cadastro de pacotes"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P2
+        estimativa: 3
+        historia: "Como **dona**, quero **criar pacotes de sessões com preço fechado**, para **vender tratamentos completos**."
+        criterios:
+          - "Pacote com um ou mais serviços, quantidade de sessões, preço e validade em dias"
+        prd: "6.13"
+      - id: E14-02
+        titulo: "Venda e saldo do pacote da cliente"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P2
+        estimativa: 5
+        historia: "Como **recepcionista**, quero **registrar a venda de um pacote e ver o saldo de sessões**, para **controlar o que a cliente já usou**."
+        criterios:
+          - "Venda registra data, valor pago e validade"
+          - "Saldo visível na ficha da cliente e no agendamento"
+          - "Alerta de pacote perto de vencer"
+        prd: "6.13"
+      - id: E14-03
+        titulo: "Consumo de sessão no atendimento"
+        tipo: história
+        areas: [backend]
+        prioridade: P2
+        estimativa: 3
+        historia: "Como **profissional**, quero **que a sessão seja descontada ao concluir o atendimento**, para **o saldo ficar sempre certo**."
+        criterios:
+          - "Concluir atendimento de serviço do pacote desconta 1 sessão"
+          - "Falta pode ou não consumir sessão, conforme a regra do estabelecimento"
+          - "Estorno de sessão com motivo, auditado"
+        prd: "6.13"
+
+  - id: E15
+    titulo: "Anamnese e ficha estética"
+    milestone: "M3 — Fase 2 Retenção"
+    prioridade: P2
+    descricao: "Ficha de anamnese digital, termo de consentimento e fotos antes e depois, tratados como dados sensíveis."
+    historias:
+      - id: E15-01
+        titulo: "Spike: requisitos legais e de segurança para dados sensíveis"
+        tipo: spike
+        areas: [segurança, produto]
+        prioridade: P2
+        estimativa: 2
+        descricao: "Definir base legal, consentimentos, retenção e criptografia antes de construir a anamnese."
+        criterios:
+          - "Documento com bases legais por operação (coleta, uso, armazenamento, compartilhamento)"
+          - "Decisão de criptografia: Always Encrypted ou criptografia na aplicação com Data Protection"
+          - "Política de retenção e descarte de fotos"
+          - "Validação com advogado registrada"
+        prd: "6.13"
+      - id: E15-02
+        titulo: "Modelos de ficha de anamnese por serviço"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P2
+        estimativa: 5
+        historia: "Como **esteticista**, quero **montar minhas fichas de anamnese**, para **coletar as informações certas para cada procedimento**."
+        criterios:
+          - "Construtor de formulário: texto, sim/não, múltipla escolha, data"
+          - "Modelos prontos (facial, corporal, depilação a laser, micropigmentação)"
+          - "Ficha vinculada a um ou mais serviços"
+        prd: "6.13"
+      - id: E15-03
+        titulo: "Cliente preenche a anamnese antes do atendimento"
+        tipo: história
+        areas: [frontend, backend]
+        prioridade: P2
+        estimativa: 3
+        historia: "Como **cliente**, quero **preencher a ficha pelo celular antes de ir**, para **ganhar tempo no atendimento**."
+        criterios:
+          - "Link enviado junto com a confirmação do agendamento"
+          - "Respostas visíveis só para Dono e profissional do atendimento"
+          - "Respostas criptografadas em repouso"
+        prd: "6.13"
+      - id: E15-04
+        titulo: "Termo de consentimento com aceite"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P2
+        estimativa: 3
+        historia: "Como **esteticista**, quero **que a cliente aceite o termo do procedimento digitalmente**, para **ter o registro sem papel**."
+        criterios:
+          - "Termo por serviço, com versão"
+          - "Aceite com data, hora, IP e nome digitado"
+          - "PDF do termo aceito disponível na ficha"
+        prd: "6.13"
+      - id: E15-05
+        titulo: "Fotos antes e depois com acesso restrito"
+        tipo: história
+        areas: [backend, segurança]
+        prioridade: P2
+        estimativa: 5
+        historia: "Como **esteticista**, quero **registrar fotos antes e depois**, para **acompanhar a evolução do tratamento**."
+        criterios:
+          - "Upload pelo celular, armazenado em storage privado com URL assinada de curta duração"
+          - "Consentimento específico de uso de imagem, separado do termo do procedimento"
+          - "Comparação lado a lado por data"
+          - "Acesso auditado; nunca aparece na página pública"
+        prd: "6.13"
+
+  - id: E16
+    titulo: "WhatsApp, sinal Pix, lista de espera e recursos"
+    milestone: "M3 — Fase 2 Retenção"
+    prioridade: P2
+    descricao: "Recursos para reduzir faltas e ocupar melhor a agenda."
+    historias:
+      - id: E16-01
+        titulo: "Spike: provedor de WhatsApp e custos"
+        tipo: spike
+        areas: [produto, backend]
+        prioridade: P2
+        estimativa: 2
+        descricao: "Comparar a API oficial direto da Meta com parceiros (BSP) e definir a franquia por plano."
+        criterios:
+          - "Comparativo de custo por mensagem, aprovação de templates e esforço de integração"
+          - "Proposta de franquia mensal por plano e preço do pacote extra"
+        prd: "6.10"
+      - id: E16-02
+        titulo: "Lembrete por WhatsApp com confirmar e remarcar"
+        tipo: história
+        areas: [backend]
+        prioridade: P2
+        estimativa: 5
+        historia: "Como **dona**, quero **que o lembrete chegue no WhatsApp com botões**, para **a cliente confirmar sem sair da conversa**."
+        criterios:
+          - "Template aprovado com botões Confirmar e Remarcar"
+          - "Resposta atualiza o status na agenda"
+          - "Consumo da franquia visível em Minha assinatura"
+          - "Canal implementa ICanalNotificacao (mesmo outbox do e-mail)"
+        prd: "6.10"
+      - id: E16-03
+        titulo: "Sinal por Pix no agendamento online"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P2
+        estimativa: 5
+        historia: "Como **dona**, quero **cobrar um sinal por Pix nos serviços mais caros**, para **reduzir faltas**."
+        criterios:
+          - "Sinal configurável por serviço (valor fixo ou percentual)"
+          - "Horário fica reservado por 15 minutos aguardando o Pix; sem pagamento, libera"
+          - "Regra de devolução conforme prazo de cancelamento"
+          - "Recebimento na conta do estabelecimento (subconta ou split, a definir)"
+        prd: "6.13"
+      - id: E16-04
+        titulo: "Lista de espera"
+        tipo: história
+        areas: [backend]
+        prioridade: P2
+        estimativa: 3
+        historia: "Como **cliente**, quero **entrar na lista de espera de um dia lotado**, para **ser avisada se abrir vaga**."
+        criterios:
+          - "Entrar na lista por serviço, profissional (opcional) e dia"
+          - "Cancelamento dispara aviso para a fila, por ordem de chegada"
+          - "Primeira a confirmar fica com o horário"
+        prd: "6.13"
+      - id: E16-05
+        titulo: "Recursos: salas e equipamentos"
+        tipo: história
+        areas: [backend, banco de dados]
+        prioridade: P2
+        estimativa: 5
+        historia: "Como **dona**, quero **cadastrar salas e equipamentos**, para **não marcar dois procedimentos de laser ao mesmo tempo com uma máquina só**."
+        criterios:
+          - "Serviço pode exigir um recurso"
+          - "Disponibilidade e reserva consideram profissional e recurso"
+          - "Procedure de reserva atualizada com o teste de concorrência cobrindo recursos"
+        prd: "6.13"
+
+  # ───────────────────────────── M4 ─────────────────────────────
+  - id: E17
+    titulo: "Financeiro e gestão avançada"
+    milestone: "M4 — Fase 3 Escala"
+    prioridade: P3
+    descricao: "Caixa, comissões, estoque, fidelidade e multiunidade."
+    historias:
+      - id: E17-01
+        titulo: "Caixa e fechamento do dia"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P3
+        estimativa: 5
+        historia: "Como **dona**, quero **registrar o que recebi em cada atendimento e fechar o caixa**, para **saber quanto entrou de verdade**."
+        criterios:
+          - "Recebimento por forma de pagamento (Pix, cartão, dinheiro)"
+          - "Fechamento diário com conferência"
+        prd: "6.14"
+      - id: E17-02
+        titulo: "Comissões por profissional"
+        tipo: história
+        areas: [backend]
+        prioridade: P3
+        estimativa: 5
+        historia: "Como **dona**, quero **calcular a comissão de cada profissional**, para **pagar certo e sem planilha**."
+        criterios:
+          - "Percentual ou valor fixo por profissional e por serviço"
+          - "Relatório por período com detalhamento"
+        prd: "6.14"
+      - id: E17-03
+        titulo: "Estoque de produtos"
+        tipo: história
+        areas: [backend]
+        prioridade: P3
+        estimativa: 5
+        historia: "Como **dona**, quero **controlar os produtos usados nos procedimentos**, para **não ficar sem material**."
+        criterios:
+          - "Entrada, saída e consumo por serviço"
+          - "Alerta de estoque mínimo"
+        prd: "6.14"
+      - id: E17-04
+        titulo: "Fidelidade e vale-presente"
+        tipo: história
+        areas: [backend, frontend]
+        prioridade: P3
+        estimativa: 5
+        historia: "Como **dona**, quero **premiar clientes fiéis e vender vale-presente**, para **aumentar o retorno e a receita**."
+        criterios:
+          - "Pontos por atendimento e resgate em serviços"
+          - "Vale-presente com código e validade"
+        prd: "6.14"
+      - id: E17-05
+        titulo: "Multiunidade"
+        tipo: história
+        areas: [backend, banco de dados]
+        prioridade: P3
+        estimativa: 8
+        historia: "Como **dona de uma rede**, quero **gerenciar várias unidades numa conta**, para **ver tudo junto sem misturar as agendas**."
+        criterios:
+          - "Unidade dentro do tenant, com agenda, equipe e horário próprios"
+          - "Clientes compartilhadas entre unidades"
+          - "Relatórios consolidados e por unidade"
+        notas: "Quebrar no refinamento."
+        prd: "6.14"
+
+  - id: E18
+    titulo: "Escala da plataforma"
+    milestone: "M4 — Fase 3 Escala"
+    prioridade: P3
+    descricao: "Promoção de tenant para banco dedicado, migrations em vários bancos, restauração por tenant e PWA."
+    historias:
+      - id: E18-01
+        titulo: "Ferramenta de promoção de tenant para banco dedicado"
+        tipo: tarefa técnica
+        areas: [banco de dados, devops]
+        prioridade: P3
+        estimativa: 8
+        descricao: "Mover os dados de um tenant do banco compartilhado para um banco próprio com segurança."
+        criterios:
+          - "Comando que cria o banco, aplica migrations, coloca o tenant em manutenção, copia, valida contagens e checksums e aponta o catálogo"
+          - "Rollback documentado se a validação falhar"
+          - "Ensaio em homologação com tenant de teste"
+        prd: "9.2"
+      - id: E18-02
+        titulo: "Runner de migrations para todos os bancos"
+        tipo: tarefa técnica
+        areas: [devops, banco de dados]
+        prioridade: P3
+        estimativa: 3
+        descricao: "Aplicar migrations no banco compartilhado e em todos os dedicados no deploy."
+        criterios:
+          - "Lista de bancos lida do catálogo de tenants"
+          - "Deploy só segue se todos os bancos migrarem"
+        prd: "9.2"
+      - id: E18-03
+        titulo: "Runbook de restauração de um único tenant"
+        tipo: tarefa técnica
+        areas: [banco de dados, devops]
+        prioridade: P3
+        estimativa: 3
+        descricao: "Restaurar os dados de um estabelecimento sem afetar os outros."
+        criterios:
+          - "Script que restaura backup em banco temporário e copia só as linhas do tenant"
+          - "Ensaio documentado com tempo medido"
+        prd: "8"
+      - id: E18-04
+        titulo: "PWA instalável para a equipe"
+        tipo: história
+        areas: [frontend]
+        prioridade: P3
+        estimativa: 3
+        historia: "Como **profissional**, quero **instalar o painel como app no celular**, para **abrir a agenda com um toque**."
+        criterios:
+          - "Manifesto e service worker com cache das telas estáticas"
+          - "Ícone com a marca do produto"
+        prd: "6.14"

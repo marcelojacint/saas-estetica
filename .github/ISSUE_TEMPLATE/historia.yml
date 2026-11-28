@@ -1,0 +1,35 @@
+name: História
+description: Nova funcionalidade do ponto de vista de quem usa
+title: ""
+labels: ["tipo: história"]
+body:
+  - type: textarea
+    id: historia
+    attributes:
+      label: História
+      description: Quem, o quê e por quê.
+      placeholder: "Como **recepcionista**, quero **…**, para **…**."
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      description: Uma linha por critério, de preferência no formato Dado / Quando / Então.
+      placeholder: |
+        - [ ] Dado …, quando …, então …
+        - [ ] …
+    validations:
+      required: true
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade
+      options: ["P0 — sem isso não lança", "P1 — MVP", "P2 — Fase 2", "P3 — Fase 3"]
+    validations:
+      required: true
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas, telas, referências
+      description: Links do PRD, prints, dúvidas em aberto.

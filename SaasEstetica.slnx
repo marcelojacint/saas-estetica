@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SaasEstetica.Application/SaasEstetica.Application.csproj" />
+    <Project Path="src/SaasEstetica.Domain/SaasEstetica.Domain.csproj" />
+    <Project Path="src/SaasEstetica.Infrastructure/SaasEstetica.Infrastructure.csproj" />
+    <Project Path="src/SaasEstetica.Web/SaasEstetica.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SaasEstetica.E2E/SaasEstetica.E2E.csproj" />
+    <Project Path="tests/SaasEstetica.IntegrationTests/SaasEstetica.IntegrationTests.csproj" />
+    <Project Path="tests/SaasEstetica.UnitTests/SaasEstetica.UnitTests.csproj" />
+  </Folder>
+</Solution>

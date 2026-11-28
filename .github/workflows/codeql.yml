@@ -1,0 +1,39 @@
+name: CodeQL
+
+# Análise estática de segurança do C# e dos workflows.
+# Gratuita em repositório público; em repositório privado exige GitHub Advanced Security.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 6 * * 1" # segunda-feira, 03:23 em Brasília
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  analisar:
+    name: Analisar (${{ matrix.linguagem }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        linguagem: [csharp, actions]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.linguagem }}
+          build-mode: none
+          queries: security-and-quality
+
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.linguagem }}"

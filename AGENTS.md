@@ -1,0 +1,51 @@
+# Guia para agentes de código (Claude Code, Copilot, Codex…)
+
+Leia antes de mexer no código. Vale para pessoas também.
+
+## Contexto
+SaaS multitenant de agendamento e gestão para estéticas. Produto: [`docs/PRD.md`](docs/PRD.md). Arquitetura: [`docs/arquitetura.md`](docs/arquitetura.md). Decisões: [`docs/adr/`](docs/adr/). Fluxo dos cards: [`docs/fluxo-de-trabalho.md`](docs/fluxo-de-trabalho.md).
+
+## Stack
+- .NET 10, ASP.NET Core MVC (Razor), C# com `Nullable` habilitado
+- Clean Architecture: `Domain` ← `Application` ← `Infrastructure` / `Web`
+- SQL Server, EF Core 10 (escrita e consultas comuns) e Dapper (procedures e relatórios)
+- Testes: xUnit (unitários e integração com Testcontainers) e Playwright .NET + NUnit (E2E)
+
+## Regras que não se quebram
+1. **Isolamento de tenant**
+   - Toda entidade de dados de estabelecimento implementa `ITenantOwned` e tem `TenantId`.
+   - Nunca use `IgnoreQueryFilters()` fora da área `Plataforma`.
+   - Índices e chaves únicas começam por `TenantId`.
+   - Tabela nova entra na política de Row-Level Security (`database/seguranca/`).
+   - Toda entidade nova precisa passar no teste de isolamento (`tests/SaasEstetica.IntegrationTests/Isolamento`).
+2. **Dependências entre camadas**: o Domain não referencia nada; a Application só conhece interfaces; a Web não acessa `DbContext` direto.
+3. **Notification Pattern**: regra de negócio violada vira `Notificacao` no `Resultado`, não exceção. Exceção só para falha de infraestrutura ou violação de segurança.
+4. **Datas** em `DateTimeOffset` UTC no banco; conversão para o fuso do tenant só na apresentação.
+5. **IDs** `Guid` gerados na aplicação (`Guid.CreateVersion7()`).
+6. **Segredos e dados pessoais** nunca no código, nos logs ou nas mensagens de commit.
+7. **Reserva de horário** passa sempre por `sp_ReservarHorario` (concorrência).
+
+## Convenções
+- Linguagem do domínio em português (`Agendamento`, `Profissional`, `Servico`); sufixos técnicos do .NET (`Repository`, `Controller`, `Options`).
+- Controllers finos: recebem, chamam o caso de uso e mapeiam o `Resultado` para a view.
+- Um caso de uso por classe na Application (`CriarAgendamento`, `CancelarAgendamento`).
+- Textos visíveis para o usuário em pt-BR, revisados com a skill de humanização. Telas novas seguem o `DESIGN.md` e passam pela skill de design.
+
+## Como trabalhar um card
+1. Leia o card inteiro e a seção do PRD citada nele.
+2. Cards de 5 pontos ou mais: gere a spec com o spec-kit antes de codar.
+3. Escreva os testes primeiro (TDD), depois a implementação mínima.
+4. Branch `tipo/NUMERO-descricao` e commits em Conventional Commits.
+5. Abra o PR com `Card: #NUMERO` (não use `Closes`: o QA fecha o card depois de validar).
+6. Antes de pedir revisão: `dotnet build`, `dotnet test --filter "Category!=E2E"` e, em telas, confira no navegador.
+
+## Comandos
+```bash
+docker compose up -d                                  # SQL Server + Mailpit (card E01-03)
+dotnet build SaasEstetica.slnx
+dotnet test SaasEstetica.slnx --filter "Category!=E2E"
+dotnet run --project src/SaasEstetica.Web
+```
+
+## Skills e agentes recomendados
+Ver [`docs/ia/skills-e-agentes.md`](docs/ia/skills-e-agentes.md).

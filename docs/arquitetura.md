@@ -1,0 +1,186 @@
+# Arquitetura
+
+Visão técnica do [PRD](PRD.md). As decisões estão registradas em [`adr/`](adr/).
+
+## 1. Visão geral
+
+```mermaid
+flowchart LR
+    subgraph Usuarios
+        C[Cliente final<br/>celular]
+        E[Equipe da estética<br/>painel]
+        P[Admin da plataforma]
+    end
+    subgraph App["ASP.NET Core MVC (.NET 10)"]
+        W[Web<br/>Areas: Publico, Cliente, Painel, Plataforma]
+        A[Application<br/>casos de uso + Notification]
+        D[Domain<br/>entidades e regras]
+        I[Infrastructure<br/>EF Core, Dapper, Asaas, e-mail]
+        BG[Workers<br/>outbox, lembretes, cobrança]
+    end
+    DB[(SQL Server<br/>banco compartilhado)]
+    DBX[(Banco dedicado<br/>tenant promovido)]
+    GW[Asaas]
+    MAIL[Provedor de e-mail]
+    WA[WhatsApp Cloud API<br/>Fase 2]
+
+    C --> W
+    E --> W
+    P --> W
+    W --> A --> D
+    A --> I
+    I --> DB
+    I -.-> DBX
+    I --> GW
+    GW -- webhooks --> W
+    BG --> I
+    I --> MAIL
+    I -.-> WA
+```
+
+Monólito modular: um único deploy, com módulos bem separados dentro de cada camada (Agenda, Clientes, Catálogo, Equipe, Assinatura, Plataforma). Assim fica simples de operar com time pequeno e pronto para extrair um módulo depois, se for preciso.
+
+## 2. Estrutura da solução
+
+```
+SaasEstetica.slnx
+├── src/
+│   ├── SaasEstetica.Domain/           # Entidades, value objects, regras, Notification Pattern
+│   ├── SaasEstetica.Application/      # Casos de uso, DTOs, interfaces (portas), validações
+│   ├── SaasEstetica.Infrastructure/   # EF Core, Dapper, migrations, procedures, Asaas, e-mail, tenancy
+│   └── SaasEstetica.Web/              # MVC: Controllers, Views, Areas, middlewares, webhooks
+├── tests/
+│   ├── SaasEstetica.UnitTests/        # Domain e Application (xUnit)
+│   ├── SaasEstetica.IntegrationTests/ # Banco real via Testcontainers, isolamento de tenant, procedures
+│   └── SaasEstetica.E2E/              # Playwright .NET + NUnit, fluxos J1–J3 do PRD
+├── database/                          # Scripts SQL versionados: RLS, procedures, seeds
+└── docs/
+```
+
+**Regra de dependência**: `Web → Application → Domain` e `Infrastructure → Application/Domain`. O Domain não referencia nada. A Application define interfaces (`IAgendamentoRepository`, `IGatewayPagamento`, `ITenantContext`) que a Infrastructure implementa.
+
+### Áreas do MVC
+
+| Área | Rota | Quem acessa | Tenant vem de |
+|---|---|---|---|
+| `Publico` | `/{slug}` | Qualquer pessoa | Slug da URL |
+| `Cliente` | `/{slug}/minha-conta` | Cliente logada | Slug + claim (devem coincidir) |
+| `Painel` | `/painel/...` | Dono, Recepção, Profissional | Claim `tenant_id` |
+| `Plataforma` | `/plataforma/...` | Admin da plataforma | Sem tenant; acesso explícito e auditado |
+| Webhooks | `/webhooks/asaas` | Gateway | Identificador externo da assinatura |
+
+## 3. Multitenancy
+
+### 3.1 Modelo
+Banco compartilhado, esquema compartilhado, coluna `TenantId` (`uniqueidentifier`) em toda tabela de dados de estabelecimento, com caminho planejado para **banco dedicado por tenant** (híbrido). Detalhes e alternativas no [ADR 0002](adr/0002-multitenancy-banco-unico.md).
+
+### 3.2 Catálogo de tenants
+
+```
+Tenants
+  Id                uniqueidentifier PK
+  Slug              varchar(60)  UNIQUE
+  Nome              nvarchar(120)
+  Status            tinyint      -- Teste, Ativo, Restrito, Suspenso, Cancelado
+  Fuso              varchar(50)  -- 'America/Sao_Paulo'
+  BancoDedicado     varchar(100) NULL  -- nome do segredo com a connection string; NULL = compartilhado
+  CriadoEm          datetimeoffset
+```
+
+O catálogo fica sempre no banco principal. Um `ITenantConnectionResolver` lê `BancoDedicado` (com cache) e devolve a connection string certa para o `DbContext` da requisição.
+
+### 3.3 Barreiras de isolamento
+
+1. **Filtro global do EF Core**: toda entidade que implementa `ITenantOwned` recebe `HasQueryFilter(e => e.TenantId == _tenant.TenantId)`, aplicado por convenção no `OnModelCreating`. `IgnoreQueryFilters()` só pode ser usado na área Plataforma (regra de revisão e analisador).
+2. **Interceptador de gravação** (`SaveChangesInterceptor`): preenche `TenantId` em inserts e lança exceção se uma entidade alterada ou excluída pertencer a outro tenant, ou se alguém tentar trocar o `TenantId`.
+3. **Row-Level Security no SQL Server**: um `DbConnectionInterceptor` executa `sp_set_session_context @key = N'TenantId', @value = @id, @read_only = 1` ao abrir a conexão. Uma política de segurança filtra e bloqueia linhas de outro tenant. Isso protege também Dapper, procedures e qualquer SQL manual.
+
+```sql
+CREATE SCHEMA seguranca;
+GO
+CREATE FUNCTION seguranca.fn_PredicadoTenant(@TenantId uniqueidentifier)
+RETURNS TABLE WITH SCHEMABINDING
+AS RETURN
+    SELECT 1 AS Permitido
+    WHERE @TenantId = CAST(SESSION_CONTEXT(N'TenantId') AS uniqueidentifier)
+       OR CAST(SESSION_CONTEXT(N'Plataforma') AS bit) = 1;
+GO
+CREATE SECURITY POLICY seguranca.PoliticaTenant
+    ADD FILTER PREDICATE seguranca.fn_PredicadoTenant(TenantId) ON dbo.Clientes,
+    ADD BLOCK  PREDICATE seguranca.fn_PredicadoTenant(TenantId) ON dbo.Clientes AFTER INSERT
+    -- repetir para cada tabela com TenantId (gerado por script a partir das migrations)
+WITH (STATE = ON);
+```
+
+**Testes obrigatórios** (`IntegrationTests/Isolamento`): para cada entidade `ITenantOwned`, criar dados nos tenants A e B, consultar como A e garantir que nada de B aparece, tanto via EF quanto via SQL direto.
+
+### 3.4 Chaves e índices
+- `Id` em `Guid` gerado na aplicação (`Guid.CreateVersion7()`), único em qualquer banco. É isso que permite mover um tenant sem renumerar nada.
+- Atenção: o SQL Server ordena `uniqueidentifier` por um critério próprio, então o GUID v7 não chega a ser sequencial para ele. Nas tabelas grandes (Agendamentos), o índice clusterizado fica em `(TenantId, Inicio)` e a PK `Id` como não clusterizada.
+- Índices únicos sempre compostos com o tenant: `UNIQUE (TenantId, NormalizedEmail)`, `UNIQUE (TenantId, Telefone)` e assim por diante.
+
+### 3.5 Promoção de tenant para banco dedicado (Fase 3)
+1. Criar o banco novo e aplicar as mesmas migrations.
+2. Colocar o tenant em modo manutenção (somente leitura) por alguns minutos.
+3. Copiar as linhas `WHERE TenantId = @id` de cada tabela, respeitando a ordem das chaves estrangeiras.
+4. Validar contagens e checksums por tabela.
+5. Preencher `Tenants.BancoDedicado` e limpar o cache do resolver.
+6. Tirar o tenant da manutenção. Depois do período de segurança, apagar os dados dele do banco compartilhado.
+
+Workers e jobs percorrem os tenants pelo catálogo e abrem a conexão certa para cada um. As migrations rodam no banco compartilhado e em todos os dedicados (runner de migrations no pipeline de deploy).
+
+## 4. Modelo de domínio (MVP)
+
+```mermaid
+erDiagram
+    TENANT ||--|| ASSINATURA : possui
+    PLANO ||--o{ ASSINATURA : define
+    ASSINATURA ||--o{ FATURA : gera
+    TENANT ||--o{ USUARIO : tem
+    TENANT ||--o{ PROFISSIONAL : emprega
+    PROFISSIONAL ||--o{ JORNADA : trabalha
+    PROFISSIONAL ||--o{ AUSENCIA : bloqueia
+    TENANT ||--o{ CATEGORIA : organiza
+    CATEGORIA ||--o{ SERVICO : agrupa
+    PROFISSIONAL }o--o{ SERVICO : executa
+    TENANT ||--o{ CLIENTE : atende
+    CLIENTE ||--o{ CONSENTIMENTO : registra
+    CLIENTE ||--o{ AGENDAMENTO : marca
+    PROFISSIONAL ||--o{ AGENDAMENTO : atende
+    SERVICO ||--o{ AGENDAMENTO : referencia
+    AGENDAMENTO ||--o{ HISTORICO_STATUS : muda
+```
+
+Entidades e regras de destaque:
+- **Agendamento**: `Inicio`/`Fim` em `datetimeoffset` (UTC), `Status`, `Origem` (Painel ou Online), `ValorPrevisto` copiado do serviço no momento da marcação, `CanceladoPor` e `MotivoCancelamento`.
+- **Disponibilidade** = jornada do profissional − ausências − bloqueios − agendamentos ativos, quebrada na grade do tenant e filtrada pela duração do serviço mais o intervalo de preparo. Calculada no Application (`CalculadoraDisponibilidade`) e testada a fundo com testes unitários.
+- **Reserva**: `dbo.sp_ReservarHorario` com trava e verificação de sobreposição numa única transação (ver PRD 9.4).
+
+## 5. Notification Pattern
+Casos de uso retornam `Resultado`/`Resultado<T>` com uma lista de `Notificacao` (chave e mensagem). Regra de negócio violada não lança exceção: vira notificação, que o controller transforma em `ModelState` ou em mensagem na tela. Exceção fica para o que é realmente excepcional (falha de infraestrutura, violação de isolamento).
+
+## 6. Assinatura e cobrança
+- `IGatewayPagamento` (Application) com implementação `AsaasGateway` (Infrastructure).
+- Valor da assinatura = `Plano.ValorBase + Plano.ValorPorProfissional × max(0, profissionaisAgendaveisAtivos − Plano.ProfissionaisIncluidos)`.
+- Webhooks: endpoint autenticado pelo token do Asaas, gravação do evento bruto em `EventosGateway` com chave única pelo id do evento (idempotência), processamento assíncrono que atualiza `Fatura` e o `Status` do tenant.
+- Job diário que aplica as regras de inadimplência (PRD 5.4).
+
+## 7. Notificações (outbox)
+Casos de uso gravam `MensagensPendentes` na mesma transação da operação. Um `BackgroundService` envia, com nova tentativa e backoff exponencial. Os canais ficam atrás de `ICanalNotificacao` (e-mail no MVP, WhatsApp na Fase 2).
+
+## 8. Segurança
+- ASP.NET Core Identity com usuário por tenant, lockout, confirmação de e-mail e 2FA opcional.
+- Autorização por políticas (`PodeGerenciarEquipe`, `PodeVerFinanceiro`…) em vez de checar papel solto.
+- Antiforgery em todos os POSTs, rate limiting (`Microsoft.AspNetCore.RateLimiting`) no agendamento público e no login, cabeçalhos de segurança (CSP, HSTS).
+- Segredos no Azure Key Vault ou nos secrets do ambiente, nunca no repositório.
+- CodeQL e revisão de dependências no CI (ver `.github/workflows`).
+
+## 9. Ambientes e deploy
+
+| Ambiente | Uso | Banco |
+|---|---|---|
+| Local | Desenvolvimento | SQL Server em Docker |
+| Homologação | QA dos cards na coluna "Em teste" | Azure SQL (tier baixo) |
+| Produção | Clientes | Azure SQL com restauração pontual |
+
+Pipeline: PR → CI (build, testes, CodeQL) → merge na `main` → deploy automático em homologação → QA → tag `v*` → deploy em produção com aprovação manual.

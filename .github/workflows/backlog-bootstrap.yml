@@ -1,0 +1,53 @@
+name: Backlog → GitHub
+
+# Cria labels, marcos, issues (épicos e histórias), sub-issues e o GitHub Project
+# a partir de docs/backlog/backlog.yml. É idempotente: rodar de novo só cria o que falta.
+#
+# - Issues, labels e marcos usam o GITHUB_TOKEN do próprio workflow.
+# - O Project precisa do secret PROJECT_TOKEN: PAT clássico com escopos "project" e "repo"
+#   (Projects de conta pessoal não aceitam o GITHUB_TOKEN). Sem ele, os cards são criados
+#   e o Project fica para a próxima execução.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Só simular (não cria nada)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - docs/backlog/backlog.yml
+      - scripts/github/**
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: backlog-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install pyyaml==6.0.2
+
+      - name: Sincronizar backlog
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          argumentos="--repo ${{ github.repository }}"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then argumentos="$argumentos --dry-run"; fi
+          python scripts/github/bootstrap.py $argumentos

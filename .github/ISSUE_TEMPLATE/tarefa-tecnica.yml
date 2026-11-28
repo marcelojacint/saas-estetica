@@ -1,0 +1,28 @@
+name: Tarefa técnica
+description: Trabalho técnico sem tela própria (infra, refatoração, banco, segurança)
+title: ""
+labels: ["tipo: tarefa técnica"]
+body:
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: O que precisa ser feito e por quê.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      placeholder: |
+        - [ ] …
+    validations:
+      required: true
+  - type: checkboxes
+    id: riscos
+    attributes:
+      label: Pontos de atenção
+      options:
+        - label: Mexe em consultas ou tabelas com TenantId (exige teste de isolamento)
+        - label: Mexe em autenticação, autorização ou dados pessoais
+        - label: Exige migration de banco
