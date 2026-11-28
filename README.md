@@ -18,6 +18,7 @@ Sistema por assinatura para clínicas de estética, studios de beleza e profissi
 | [Skills e agentes de IA](docs/ia/skills-e-agentes.md) | O que usar do radar em cada etapa |
 | [Backlog](docs/backlog/backlog.yml) | 18 épicos e 91 cards com critérios de aceite, que viram issues no GitHub |
 | [Guia para agentes](AGENTS.md) | Regras do código para pessoas e agentes de IA |
+| [Design](DESIGN.md) | Cores, tipografia, layouts e componentes das telas; exemplos vivos em `/guia` |
 
 ## Estrutura
 
