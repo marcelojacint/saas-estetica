@@ -28,7 +28,7 @@ internal sealed class EnvioDeEmailSmtp(IOptions<SmtpOptions> opcoes) : IEnvioDeE
     public async Task EnviarAsync(string para, string assunto, string texto, CancellationToken cancellationToken)
     {
         var smtp = opcoes.Value;
-        var mensagem = new MimeMessage();
+        using var mensagem = new MimeMessage();
         mensagem.From.Add(MailboxAddress.Parse(smtp.Remetente));
         mensagem.To.Add(MailboxAddress.Parse(para));
         mensagem.Subject = assunto;

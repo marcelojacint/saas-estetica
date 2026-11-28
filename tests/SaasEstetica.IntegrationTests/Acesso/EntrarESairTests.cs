@@ -104,8 +104,8 @@ public class EntrarESairTests(SqlServerFixture sqlServer) : CenarioDeAcesso(sqlS
     [Fact]
     public async Task Formulario_de_login_sem_token_antiforgery_e_recusado()
     {
-        var resposta = await Aplicacao.Navegador().PostAsync(LoginDe(StudioBella),
-            new FormUrlEncodedContent(new Dictionary<string, string> { ["Email"] = EmailDaAna, ["Senha"] = SenhaDaAna }));
+        using var semToken = new FormUrlEncodedContent(new Dictionary<string, string> { ["Email"] = EmailDaAna, ["Senha"] = SenhaDaAna });
+        var resposta = await Aplicacao.Navegador().PostAsync(LoginDe(StudioBella), semToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
     }

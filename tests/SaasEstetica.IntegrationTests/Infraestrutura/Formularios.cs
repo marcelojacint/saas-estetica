@@ -25,7 +25,8 @@ public static partial class Formularios
         foreach (var (nome, valor) in campos)
             dados[nome] = valor;
         dados["__RequestVerificationToken"] = token;
-        return await navegador.PostAsync(string.IsNullOrEmpty(acao) ? pagina : acao, new FormUrlEncodedContent(dados));
+        using var conteudo = new FormUrlEncodedContent(dados);
+        return await navegador.PostAsync(string.IsNullOrEmpty(acao) ? pagina : acao, conteudo);
     }
 
     /// <summary>
