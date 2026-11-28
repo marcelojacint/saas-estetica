@@ -70,7 +70,13 @@ dotnet ef database update --project src/SaasEstetica.Infrastructure --startup-pr
 dotnet ef migrations add NomeDaMudanca --project src/SaasEstetica.Infrastructure --startup-project src/SaasEstetica.Web --output-dir Persistencia/Migrations
 ```
 
-O `database update` cria o banco `SaasEstetica` no SQL Server do compose e aplica o que faltar. Procedures e scripts de segurança seguem as regras de [`database/README.md`](database/README.md). O CI gera o script idempotente das migrations e publica como artefato `script-migrations`.
+O `database update` cria o banco `SaasEstetica` no SQL Server do compose e aplica o que faltar. Depois, para ter um estabelecimento de demonstração em http://localhost:5189/studio-demonstracao:
+
+```bash
+docker compose exec -T sqlserver /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Dev_SaasEstetica2026 -d SaasEstetica -b -i /dev/stdin < database/seed/demonstracao.sql
+```
+
+ Procedures e scripts de segurança seguem as regras de [`database/README.md`](database/README.md). O CI gera o script idempotente das migrations e publica como artefato `script-migrations`.
 
 ### Regras do build
 

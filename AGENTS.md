@@ -48,6 +48,7 @@ dotnet run --project src/SaasEstetica.Web
 dotnet tool restore                                   # dotnet ef na versão do repositório
 dotnet ef database update --project src/SaasEstetica.Infrastructure --startup-project src/SaasEstetica.Web
 dotnet ef migrations add Nome --project src/SaasEstetica.Infrastructure --startup-project src/SaasEstetica.Web --output-dir Persistencia/Migrations
+docker compose exec -T sqlserver /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Dev_SaasEstetica2026 -d SaasEstetica -b -i /dev/stdin < database/seed/demonstracao.sql   # seed local
 ```
 
 ## Skills e agentes recomendados

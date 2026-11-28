@@ -1,0 +1,15 @@
+@model int
+@{
+    var (titulo, texto) = Model switch
+    {
+        StatusCodes.Status404NotFound => ("Página não encontrada", "O endereço pode ter mudado ou ter algum erro de digitação."),
+        StatusCodes.Status403Forbidden => ("Acesso negado", "Sua conta não tem permissão para abrir esta página."),
+        _ => ("Algo deu errado", "Não conseguimos concluir o que você pediu. Tente de novo em alguns minutos."),
+    };
+    ViewData["Title"] = titulo;
+}
+<main id="conteudo" class="boas-vindas" tabindex="-1">
+    <h1>@titulo</h1>
+    <p>@texto</p>
+    <p><a href="~/">Ir para o início</a></p>
+</main>

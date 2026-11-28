@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using SaasEstetica.Domain;
+using SaasEstetica.Domain.Tenants;
 
 namespace SaasEstetica.Infrastructure.Persistencia;
 
@@ -18,6 +19,9 @@ public class SaasEsteticaDbContext : DbContext
         : base(options)
     {
     }
+
+    /// <summary>Catálogo de tenants (global, sem filtro de tenant).</summary>
+    public DbSet<Tenant> Tenants => Set<Tenant>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SaasEsteticaDbContext).Assembly);

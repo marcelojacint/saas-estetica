@@ -69,6 +69,8 @@ SaasEstetica.slnx
 | `Plataforma` | `/plataforma/...` | Admin da plataforma | Sem tenant; acesso explícito e auditado |
 | Webhooks | `/webhooks/asaas` | Gateway | Identificador externo da assinatura |
 
+O `ResolucaoDeTenantFilter` (Web) faz essa resolução antes de cada action e preenche o `ITenantContext` da requisição. Na área pública, slug inexistente dá 404 e estabelecimento suspenso ou cancelado mostra uma página neutra. No painel, sem claim `tenant_id` válida, a resposta é 403.
+
 ## 3. Multitenancy
 
 ### 3.1 Modelo
