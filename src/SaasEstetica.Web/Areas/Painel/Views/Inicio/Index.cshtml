@@ -1,0 +1,13 @@
+@model string
+@{
+    ViewData["Title"] = "Início";
+    ViewData[MenuDoPainel.ChaveViewData] = "inicio";
+}
+<div class="cabecalho-pagina">
+    <div>
+        <h1>Início</h1>
+        <p>Você está no painel do @Model.</p>
+    </div>
+</div>
+
+<partial name="_EstadoVazio" model='new EstadoVazio("agenda", "Sua agenda vai aparecer aqui", "Os agendamentos do dia, as clientes e os serviços do seu espaço vão ficar nesta tela.")' />

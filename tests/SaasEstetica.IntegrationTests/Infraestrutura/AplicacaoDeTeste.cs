@@ -1,16 +1,20 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using SaasEstetica.Application.Acesso;
 using SaasEstetica.Application.Tenancy;
 using SaasEstetica.Domain.Tenants;
+using SaasEstetica.Infrastructure.Identidade;
 using SaasEstetica.Infrastructure.Persistencia;
 using SaasEstetica.Web.Tenancy;
 
@@ -20,20 +24,32 @@ namespace SaasEstetica.IntegrationTests.Infraestrutura;
 /// A aplicação de verdade, com banco no SQL Server do Testcontainers, autenticação de teste e
 /// os controllers de teste deste assembly (áreas Painel e Plataforma, que ainda não têm páginas).
 /// </summary>
-public sealed class AplicacaoDeTeste(string banco) : WebApplicationFactory<Program>
+public sealed class AplicacaoDeTeste(string banco, Action<IServiceCollection>? ajustes = null) : WebApplicationFactory<Program>
 {
     public string Banco { get; } = banco;
+
+    /// <summary>E-mails que a aplicação enviou (no lugar do SMTP).</summary>
+    public CaixaDeEmailFalsa Emails { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Ambiente próprio: o appsettings.Development.json (banco do compose) fica de fora.
         builder.UseEnvironment("Testes");
         builder.UseSetting("ConnectionStrings:SaasEstetica", Banco);
+        builder.UseSetting("Produto:UrlBase", "https://localhost");
         builder.ConfigureTestServices(servicos =>
         {
             servicos.AddControllersWithViews().AddApplicationPart(typeof(AplicacaoDeTeste).Assembly);
-            servicos.AddAuthentication(AutenticacaoDeTeste.Esquema)
+
+            // Com o cabeçalho de teste, entra a autenticação de teste; sem ele, o cookie de verdade do Identity.
+            servicos.AddAuthentication(o => o.DefaultScheme = "TesteOuCookie")
+                .AddPolicyScheme("TesteOuCookie", null, o => o.ForwardDefaultSelector = contexto =>
+                    contexto.Request.Headers.ContainsKey(AutenticacaoDeTeste.Cabecalho) ? AutenticacaoDeTeste.Esquema : IdentityConstants.ApplicationScheme)
                 .AddScheme<AuthenticationSchemeOptions, AutenticacaoDeTeste>(AutenticacaoDeTeste.Esquema, null);
+
+            servicos.RemoveAll<IEnvioDeEmail>();
+            servicos.AddSingleton<IEnvioDeEmail>(Emails);
+            ajustes?.Invoke(servicos);
         });
     }
 
@@ -52,6 +68,22 @@ public sealed class AplicacaoDeTeste(string banco) : WebApplicationFactory<Progr
         await contexto.SaveChangesAsync();
         await contexto.Database.ExecuteSqlInterpolatedAsync($"UPDATE Tenants SET Status = {(byte)status} WHERE Id = {tenant.Id}");
         return tenant;
+    }
+
+    /// <summary>
+    /// Navegador de teste: HTTPS (o cookie de sessão é Secure), guarda cookies e não segue redirecionamentos,
+    /// para o teste ver para onde cada resposta manda.
+    /// </summary>
+    public HttpClient Navegador() =>
+        CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
+
+    /// <summary>Cria uma conta da equipe no tenant, com a senha informada, pelo UserManager da aplicação.</summary>
+    public async Task<IdentityResult> CriarUsuario(Tenant tenant, string email, string senha)
+    {
+        using var escopo = Services.CreateScope();
+        escopo.ServiceProvider.GetRequiredService<TenantDaRequisicao>()
+            .Definir(new TenantAtual(tenant.Id, tenant.Slug, tenant.Nome, tenant.Status, tenant.Fuso));
+        return await escopo.ServiceProvider.GetRequiredService<UserManager<Usuario>>().CreateAsync(new Usuario(email), senha);
     }
 
     /// <summary>Cliente que se apresenta como alguém logado no tenant informado.</summary>

@@ -29,7 +29,7 @@ public static class MenuDoPainel
     // Cada card que criar uma dessas páginas troca o "#" pela rota dela.
     public static IReadOnlyList<ItemDeMenu> Itens { get; } =
     [
-        new("inicio", "Início", "#"),
+        new("inicio", "Início", "/painel"),
         new("agenda", "Agenda", "#"),
         new("clientes", "Clientes", "#"),
         new("servicos", "Serviços", "#"),

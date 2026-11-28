@@ -1,0 +1,28 @@
+@model SaasEstetica.Web.Models.Acesso.NovaSenha
+@{
+    ViewData["Title"] = "Criar senha nova";
+}
+<h1>Criar senha nova</h1>
+
+<form class="formulario" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="resumo-de-erros"></div>
+    <input type="hidden" asp-for="Usuario" />
+    <input type="hidden" asp-for="Token" />
+
+    <div class="campo">
+        <label asp-for="Senha"></label>
+        <input asp-for="Senha" type="password" autocomplete="new-password" aria-describedby="Senha-ajuda" />
+        <p id="Senha-ajuda" class="campo__ajuda">Pelo menos 8 caracteres. Uma frase curta é fácil de lembrar e difícil de adivinhar.</p>
+        <span asp-validation-for="Senha"></span>
+    </div>
+
+    <div class="campo">
+        <label asp-for="Confirmacao"></label>
+        <input asp-for="Confirmacao" type="password" autocomplete="new-password" />
+        <span asp-validation-for="Confirmacao"></span>
+    </div>
+
+    <button type="submit" class="botao botao--marca">Salvar senha</button>
+</form>
+
+<p class="acesso__alternativa"><a asp-action="EsqueciASenha" asp-route-slug="@ViewContext.RouteData.Values["slug"]">Pedir um link novo</a></p>

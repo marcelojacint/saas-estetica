@@ -1,0 +1,7 @@
+@* Botão de sair do painel, no menu lateral e na folha "Mais". Só aparece para quem entrou. *@
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form class="painel__sair" method="post" asp-area="Painel" asp-controller="Inicio" asp-action="Sair">
+        <button type="submit" class="botao botao--texto">Sair</button>
+    </form>
+}
