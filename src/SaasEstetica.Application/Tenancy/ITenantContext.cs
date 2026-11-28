@@ -9,6 +9,19 @@ namespace SaasEstetica.Application.Tenancy;
 public interface ITenantContext
 {
     TenantAtual? Atual { get; }
+
+    /// <summary>
+    /// Ligado só pela área Plataforma, de forma explícita (<see cref="IAcessoDaPlataforma"/>): a sessão do banco
+    /// passa a enxergar todos os tenants. O filtro de consulta do EF continua valendo até ser ignorado no código.
+    /// </summary>
+    bool AcessoDaPlataforma { get; }
+}
+
+/// <summary>Liga o acesso da Plataforma aos dados de todos os tenants na requisição atual.</summary>
+public interface IAcessoDaPlataforma
+{
+    /// <summary>Só funciona na área Plataforma e fica no log de segurança com quem pediu e por quê.</summary>
+    void Habilitar(string motivo);
 }
 
 /// <summary>Os dados do catálogo que a requisição precisa do tenant.</summary>
@@ -20,6 +33,16 @@ public interface ICatalogoDeTenants
     Task<TenantAtual?> BuscarPorSlugAsync(string slug, CancellationToken cancellationToken);
 
     Task<TenantAtual?> BuscarPorIdAsync(Guid id, CancellationToken cancellationToken);
+}
+
+/// <summary>Logs de segurança: violações de isolamento e acessos da Plataforma.</summary>
+public static class LogDeSeguranca
+{
+    public const string Categoria = "SaasEstetica.Seguranca";
+
+    public const int ViolacaoDeIsolamento = 1001;
+
+    public const int AcessoDaPlataforma = 1002;
 }
 
 public static class ClaimsDoTenant

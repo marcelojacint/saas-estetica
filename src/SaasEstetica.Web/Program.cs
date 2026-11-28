@@ -12,6 +12,7 @@ builder.Services.AddControllersWithViews(o => o.Filters.Add<ResolucaoDeTenantFil
 builder.Services.AddRouting(o => o.ConstraintMap[SlugRouteConstraint.Nome] = typeof(SlugRouteConstraint));
 builder.Services.AddScoped<TenantDaRequisicao>();
 builder.Services.AddScoped<ITenantContext>(provider => provider.GetRequiredService<TenantDaRequisicao>());
+builder.Services.AddScoped<IAcessoDaPlataforma>(provider => provider.GetRequiredService<TenantDaRequisicao>());
 builder.Services.AddAuthentication();
 // Acentos saem como texto no HTML ("Não", não "N&#xE3;o"). <, >, & e aspas continuam escapados.
 builder.Services.AddWebEncoders(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));

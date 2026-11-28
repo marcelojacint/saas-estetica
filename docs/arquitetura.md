@@ -95,24 +95,11 @@ O catálogo fica sempre no banco principal. Um `ITenantConnectionResolver` lê `
 
 1. **Filtro global do EF Core**: toda entidade que implementa `ITenantOwned` recebe o filtro de consulta nomeado `"Tenant"` (`SaasEsteticaDbContext.FiltroDoTenant`), aplicado por convenção no fim do `OnModelCreating`. Sem tenant na requisição, a consulta não devolve nada. O filtro vale também para `ExecuteUpdate` e `ExecuteDelete`. Só código da Plataforma pode ignorá-lo, e só ele: `IgnoreQueryFilters([SaasEsteticaDbContext.FiltroDoTenant])`, em pastas chamadas `Plataforma`. O teste de arquitetura `Filtro_de_tenant_so_e_ignorado_em_codigo_da_Plataforma` falha se aparecer em outro lugar.
 2. **Interceptador de gravação** (`TenantInterceptor`): preenche `TenantId` em inserts e recusa gravar sem tenant, em outro tenant ou trocando o `TenantId`. A recusa vira `ViolacaoDeIsolamentoException` e um log de erro na categoria `SaasEstetica.Seguranca` (evento 1001), só com ids. `ExecuteUpdate` e `ExecuteDelete` não passam pelo interceptador; ali valem o filtro e a RLS.
-3. **Row-Level Security no SQL Server**: um `DbConnectionInterceptor` executa `sp_set_session_context @key = N'TenantId', @value = @id, @read_only = 1` ao abrir a conexão. Uma política de segurança filtra e bloqueia linhas de outro tenant. Isso protege também Dapper, procedures e qualquer SQL manual.
+3. **Row-Level Security no SQL Server** (`SessaoDoTenantInterceptor`): ao abrir a conexão, o interceptador executa `sp_set_session_context` com o `TenantId` da requisição e `@read_only = 1`, então ninguém troca o tenant no meio da sessão. A política `seguranca.PoliticaTenant` usa a função `seguranca.fn_PredicadoTenant` e põe em toda tabela com `TenantId` três predicados: FILTER (só enxerga o tenant da sessão), BLOCK AFTER INSERT (não inclui em outro tenant) e BLOCK AFTER UPDATE (não move linha para outro tenant). Isso protege também Dapper, procedures e qualquer SQL manual, desde que usem a conexão do `DbContext`; uma conexão aberta por fora não tem tenant na sessão e não enxerga nada. O pool de conexões zera a sessão antes de reaproveitar a conexão.
 
-```sql
-CREATE SCHEMA seguranca;
-GO
-CREATE FUNCTION seguranca.fn_PredicadoTenant(@TenantId uniqueidentifier)
-RETURNS TABLE WITH SCHEMABINDING
-AS RETURN
-    SELECT 1 AS Permitido
-    WHERE @TenantId = CAST(SESSION_CONTEXT(N'TenantId') AS uniqueidentifier)
-       OR CAST(SESSION_CONTEXT(N'Plataforma') AS bit) = 1;
-GO
-CREATE SECURITY POLICY seguranca.PoliticaTenant
-    ADD FILTER PREDICATE seguranca.fn_PredicadoTenant(TenantId) ON dbo.Clientes,
-    ADD BLOCK  PREDICATE seguranca.fn_PredicadoTenant(TenantId) ON dbo.Clientes AFTER INSERT
-    -- repetir para cada tabela com TenantId (gerado por script a partir das migrations)
-WITH (STATE = ON);
-```
+A política não é escrita à mão: o procedimento `seguranca.sp_AtualizarPoliticaTenant` a recria a partir das tabelas que têm a coluna `TenantId`. A migration que cria uma tabela de estabelecimento termina com `EXEC seguranca.sp_AtualizarPoliticaTenant`, e o teste `Migrations_deixam_toda_tabela_com_TenantId_na_politica` falha se alguém esquecer. Os scripts estão em [`database/seguranca/`](../database/seguranca/).
+
+**Acesso da Plataforma.** Na área Plataforma, o código pede o acesso de forma explícita com `IAcessoDaPlataforma.Habilitar(motivo)`. O pedido fica no log de segurança (categoria `SaasEstetica.Seguranca`, evento 1002) com o usuário e o motivo, e a sessão do banco passa a ter a flag `Plataforma`, que libera todas as linhas na RLS. Fora da área, `Habilitar` lança `ViolacaoDeIsolamentoException`. O filtro do EF continua valendo até o código da Plataforma ignorá-lo, e o `TenantInterceptor` ainda recusa gravações sem tenant. A trilha de auditoria em banco chega no card E12-04.
 
 **Testes obrigatórios** (`IntegrationTests/Isolamento`): para cada entidade `ITenantOwned`, criar dados nos tenants A e B, consultar como A e garantir que nada de B aparece, tanto via EF quanto via SQL direto.
 

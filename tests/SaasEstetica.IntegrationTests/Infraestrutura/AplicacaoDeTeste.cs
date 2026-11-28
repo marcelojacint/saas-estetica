@@ -82,16 +82,30 @@ public sealed class AutenticacaoDeTeste(IOptionsMonitor<AuthenticationSchemeOpti
 
 [Area(AreasDoSite.Painel)]
 [Route("painel/teste/tenant")]
-public sealed class TenantNoPainelController(ITenantContext tenant) : Controller
+public sealed class TenantNoPainelController(ITenantContext tenant, IAcessoDaPlataforma acesso) : Controller
 {
     [HttpGet]
     public string Get() => tenant.Atual?.Slug ?? "sem tenant";
+
+    [HttpGet("acesso")]
+    public string Acesso()
+    {
+        acesso.Habilitar("teste de integração");
+        return tenant.AcessoDaPlataforma ? "acesso habilitado" : "acesso desligado";
+    }
 }
 
 [Area(AreasDoSite.Plataforma)]
 [Route("plataforma/teste/tenant")]
-public sealed class TenantNaPlataformaController(ITenantContext tenant) : Controller
+public sealed class TenantNaPlataformaController(ITenantContext tenant, IAcessoDaPlataforma acesso) : Controller
 {
     [HttpGet]
     public string Get() => tenant.Atual?.Slug ?? "sem tenant";
+
+    [HttpGet("acesso")]
+    public string Acesso()
+    {
+        acesso.Habilitar("teste de integração");
+        return tenant.AcessoDaPlataforma ? "acesso habilitado" : "acesso desligado";
+    }
 }

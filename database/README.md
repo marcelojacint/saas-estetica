@@ -3,7 +3,7 @@
 | Pasta | Conteúdo |
 |---|---|
 | `procedures/` | Stored procedures (ex.: `sp_ReservarHorario`) |
-| `seguranca/` | Row-Level Security: schema `seguranca`, função de predicado e `SECURITY POLICY` por tabela com `TenantId` |
+| `seguranca/` | Row-Level Security: schema `seguranca`, função de predicado (`fn_PredicadoTenant`) e o procedimento que gera a política a partir das tabelas com `TenantId` (`sp_AtualizarPoliticaTenant`) |
 | `seed/` | Dados fictícios para desenvolvimento local (`demonstracao.sql`) |
 
 Os scripts de `procedures/` e `seguranca/` são versionados e aplicados por migration. Nada roda "na mão" em homologação ou produção. A exceção é o `seed/`, que só roda na sua máquina, à mão, e nunca entra numa migration.
@@ -21,6 +21,18 @@ protected override void Up(MigrationBuilder migrationBuilder)
 ```
 
 `ScriptSql.Ler` põe o script dentro de `EXEC(N'...')`. Sem isso, o script idempotente que o CI gera quebraria, porque ele coloca cada comando dentro de um `IF ... BEGIN ... END`, e `CREATE PROCEDURE`, `FUNCTION`, `SCHEMA` e `SECURITY POLICY` precisam estar sozinhos no lote.
+
+## Tabela de estabelecimento nova
+
+A migration que cria uma tabela com `TenantId` termina chamando o procedimento que refaz a política de RLS:
+
+```csharp
+migrationBuilder.Sql("EXEC seguranca.sp_AtualizarPoliticaTenant;");
+```
+
+O teste `Migrations_deixam_toda_tabela_com_TenantId_na_politica` falha se faltar. SQL manual e Dapper usam a conexão do `DbContext` (`Database.GetDbConnection()`), que já abre com o tenant na sessão; numa conexão aberta por fora, a RLS não mostra nenhuma linha.
+
+A função `fn_PredicadoTenant` não pode ser alterada enquanto a política existir. Uma versão nova dela vem num `.v2`, numa migration que faz `DROP SECURITY POLICY seguranca.PoliticaTenant` antes e chama o `sp_AtualizarPoliticaTenant` depois.
 
 ## Regras dos arquivos
 
