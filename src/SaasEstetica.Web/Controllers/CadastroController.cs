@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SaasEstetica.Application.Cadastro;
 using SaasEstetica.Domain.Tenants;
+using SaasEstetica.Web.Acesso;
 using SaasEstetica.Web.Apresentacao;
 using SaasEstetica.Web.Models.Cadastro;
 
@@ -17,6 +19,7 @@ public sealed class CadastroController : Controller
     public IActionResult Index() => View(new FormularioDeCadastro());
 
     [HttpPost("")]
+    [EnableRateLimiting(LimiteDeCadastros.Politica)]
     public async Task<IActionResult> Index(FormularioDeCadastro modelo, [FromServices] CadastrarEstabelecimento cadastrar, CancellationToken cancellationToken)
     {
         // Sem JavaScript, o endereço chega vazio e vale a sugestão; ela volta preenchida se faltar corrigir algo.

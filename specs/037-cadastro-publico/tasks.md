@@ -42,12 +42,12 @@
 
 ## Phase 4: User Story 2 - Escolher um endereço válido e livre (P1)
 
-- [ ] T025 [P] [US2] Testes de aceitação US2 (cenários 1 a 5: em uso, fora do formato, reservado, corrida com dois cadastros simultâneos, vazio usa a sugestão) em `tests/SaasEstetica.IntegrationTests/Cadastro/EnderecoTests.cs`
-- [ ] T026 [P] [US2] Teste que lê as rotas da aplicação e as pastas da raiz do `wwwroot` e exige cada primeiro trecho na lista reservada, em `tests/SaasEstetica.IntegrationTests/Cadastro/EnderecosReservadosTests.cs`
-- [ ] T027 [P] [US2] Teste do limite de 5 cadastros por hora por IP (com limite baixo) e da página 429 em `tests/SaasEstetica.IntegrationTests/Cadastro/LimiteDeCadastrosTests.cs`
-- [ ] T028 [US2] Corrida no endereço: `CadastroDeEstabelecimentos` trata o erro 2601/2627 do índice do slug como endereço em uso, em `src/SaasEstetica.Infrastructure/Cadastro/CadastroDeEstabelecimentos.cs`
-- [ ] T029 [US2] Limitador `cadastro` por `RemoteIpAddress` em `src/SaasEstetica.Web/Acesso/LimiteDeCadastros.cs`, `UseRateLimiter` em `Program.cs`, `[EnableRateLimiting]` no `POST /cadastro` e a mensagem do 429 em `src/SaasEstetica.Web/Views/Home/Status.cshtml`
-- [ ] T030 [US2] Sugestão do endereço enquanto a dona digita em `src/SaasEstetica.Web/wwwroot/js/cadastro.js`
+- [x] T025 [P] [US2] Testes de aceitação US2 (cenários 1 a 5: em uso, fora do formato, reservado, corrida com dois cadastros simultâneos, vazio usa a sugestão) em `tests/SaasEstetica.IntegrationTests/Cadastro/EnderecoTests.cs`
+- [x] T026 [P] [US2] Teste que lê as rotas da aplicação e as pastas da raiz do `wwwroot` e exige cada primeiro trecho na lista reservada, em `tests/SaasEstetica.IntegrationTests/Cadastro/EnderecosReservadosTests.cs`
+- [x] T027 [P] [US2] Teste do limite de 5 cadastros por hora por IP (com limite baixo) e da página 429 em `tests/SaasEstetica.IntegrationTests/Cadastro/LimiteDeCadastrosTests.cs`
+- [x] T028 [US2] Corrida no endereço: `CadastroDeEstabelecimentos` trata o erro 2601/2627 do índice do slug como endereço em uso, em `src/SaasEstetica.Infrastructure/Cadastro/CadastroDeEstabelecimentos.cs`
+- [x] T029 [US2] Limitador `cadastro` por `RemoteIpAddress` em `src/SaasEstetica.Web/Acesso/LimiteDeCadastros.cs`, `UseRateLimiter` em `Program.cs`, `[EnableRateLimiting]` no `POST /cadastro` e a mensagem do 429 em `src/SaasEstetica.Web/Views/Home/Status.cshtml`
+- [x] T030 [US2] Sugestão do endereço enquanto a dona digita em `src/SaasEstetica.Web/wwwroot/js/cadastro.js`
 
 **Checkpoint**: nenhum endereço repetido, fora do formato ou reservado entra, nem na corrida.
 

@@ -4,6 +4,7 @@
     {
         StatusCodes.Status404NotFound => ("Página não encontrada", "O endereço pode ter mudado ou ter algum erro de digitação."),
         StatusCodes.Status403Forbidden => ("Acesso negado", "Sua conta não tem permissão para abrir esta página."),
+        StatusCodes.Status429TooManyRequests => ("Muitas tentativas", "Tente de novo mais tarde."),
         _ => ("Algo deu errado", "Não conseguimos concluir o que você pediu. Tente de novo em alguns minutos."),
     };
     ViewData["Title"] = titulo;

@@ -25,6 +25,7 @@ builder.Services.AddScoped<IAcessoDaPlataforma>(provider => provider.GetRequired
 builder.Services.AddScoped<IDefinicaoDoTenant>(provider => provider.GetRequiredService<TenantDaRequisicao>());
 builder.Services.AddScoped<IEnderecosDoProduto, EnderecosDoProduto>();
 builder.Services.AddPoliticasDeAcesso();
+builder.Services.AddLimiteDeCadastros(builder.Configuration);
 
 // Login da equipe (spec 040): cookie do Identity. O painel não sabe o estabelecimento antes do login,
 // por isso quem não entrou vai para /entrar, que pergunta o endereço.
@@ -65,6 +66,7 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapStaticAssets();
 
