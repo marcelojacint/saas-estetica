@@ -45,6 +45,9 @@ docker compose up -d --wait                           # SQL Server + Mailpit (e-
 dotnet build SaasEstetica.slnx
 dotnet test SaasEstetica.slnx --filter "Category!=E2E"
 dotnet run --project src/SaasEstetica.Web
+dotnet tool restore                                   # dotnet ef na versão do repositório
+dotnet ef database update --project src/SaasEstetica.Infrastructure --startup-project src/SaasEstetica.Web
+dotnet ef migrations add Nome --project src/SaasEstetica.Infrastructure --startup-project src/SaasEstetica.Web --output-dir Persistencia/Migrations
 ```
 
 ## Skills e agentes recomendados
