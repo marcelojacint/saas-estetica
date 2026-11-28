@@ -5,13 +5,12 @@ namespace SaasEstetica.UnitTests.Domain;
 public class TenantTests
 {
     [Fact]
-    public void Estabelecimento_novo_comeca_em_teste_no_fuso_de_brasilia_e_no_banco_compartilhado()
+    public void Estabelecimento_novo_comeca_em_teste_no_fuso_de_brasilia()
     {
         var tenant = new Tenant("studio-bella", "Studio Bella");
 
         Assert.Equal(StatusDoTenant.Teste, tenant.Status);
         Assert.Equal("America/Sao_Paulo", tenant.Fuso);
-        Assert.Null(tenant.BancoDedicado);
     }
 
     [Fact]

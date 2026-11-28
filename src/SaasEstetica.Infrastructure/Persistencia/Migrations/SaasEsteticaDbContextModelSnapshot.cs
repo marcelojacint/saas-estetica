@@ -30,11 +30,6 @@ namespace SaasEstetica.Infrastructure.Persistencia.Migrations
                     b.Property<DateTimeOffset?>("AtualizadoEm")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<string>("BancoDedicado")
-                        .HasMaxLength(100)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(100)");
-
                     b.Property<DateTimeOffset>("CriadoEm")
                         .HasColumnType("datetimeoffset");
 
@@ -88,6 +83,8 @@ namespace SaasEstetica.Infrastructure.Persistencia.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("TenantId");
+
                     b.HasIndex("UserId");
 
                     b.ToTable("ClaimsDeUsuario", (string)null);
@@ -112,6 +109,8 @@ namespace SaasEstetica.Infrastructure.Persistencia.Migrations
 
                     b.HasKey("LoginProvider", "ProviderKey");
 
+                    b.HasIndex("TenantId");
+
                     b.HasIndex("UserId");
 
                     b.ToTable("LoginsDeUsuario", (string)null);
@@ -135,6 +134,8 @@ namespace SaasEstetica.Infrastructure.Persistencia.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.HasIndex("TenantId");
 
                     b.ToTable("TokensDeUsuario", (string)null);
                 });
@@ -211,6 +212,12 @@ namespace SaasEstetica.Infrastructure.Persistencia.Migrations
 
             modelBuilder.Entity("SaasEstetica.Infrastructure.Identidade.ClaimDoUsuario", b =>
                 {
+                    b.HasOne("SaasEstetica.Domain.Tenants.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SaasEstetica.Infrastructure.Identidade.Usuario", null)
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -220,6 +227,12 @@ namespace SaasEstetica.Infrastructure.Persistencia.Migrations
 
             modelBuilder.Entity("SaasEstetica.Infrastructure.Identidade.LoginDoUsuario", b =>
                 {
+                    b.HasOne("SaasEstetica.Domain.Tenants.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SaasEstetica.Infrastructure.Identidade.Usuario", null)
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -229,10 +242,25 @@ namespace SaasEstetica.Infrastructure.Persistencia.Migrations
 
             modelBuilder.Entity("SaasEstetica.Infrastructure.Identidade.TokenDoUsuario", b =>
                 {
+                    b.HasOne("SaasEstetica.Domain.Tenants.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SaasEstetica.Infrastructure.Identidade.Usuario", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SaasEstetica.Infrastructure.Identidade.Usuario", b =>
+                {
+                    b.HasOne("SaasEstetica.Domain.Tenants.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

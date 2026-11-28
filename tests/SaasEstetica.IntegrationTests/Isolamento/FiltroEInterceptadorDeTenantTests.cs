@@ -11,14 +11,16 @@ namespace SaasEstetica.IntegrationTests.Isolamento;
 [Collection(ColecaoSqlServer.Nome)]
 public class FiltroEInterceptadorDeTenantTests(SqlServerFixture sqlServer) : IAsyncLifetime
 {
-    private readonly Guid _tenantA = Guid.CreateVersion7();
-    private readonly Guid _tenantB = Guid.CreateVersion7();
+    private Guid _tenantA;
+    private Guid _tenantB;
     private readonly string _banco = sqlServer.NovoBanco();
 
     public async Task InitializeAsync()
     {
         await using var contexto = Contexto(tenant: null);
         await contexto.Database.EnsureCreatedAsync();
+        _tenantA = await EmpresasDeTeste.Criar(contexto, "Empresa A");
+        _tenantB = await EmpresasDeTeste.Criar(contexto, "Empresa B");
     }
 
     public Task DisposeAsync() => Task.CompletedTask;

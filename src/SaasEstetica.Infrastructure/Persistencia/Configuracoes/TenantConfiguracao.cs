@@ -17,6 +17,5 @@ internal sealed class TenantConfiguracao : IEntityTypeConfiguration<Tenant>
         tenant.HasIndex(t => t.Slug).IsUnique();
         tenant.Property(t => t.Nome).HasMaxLength(120);
         tenant.Property(t => t.Fuso).HasMaxLength(50).IsUnicode(false);
-        tenant.Property(t => t.BancoDedicado).HasMaxLength(100).IsUnicode(false);
     }
 }
