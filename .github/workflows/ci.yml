@@ -44,6 +44,23 @@ jobs:
       - name: Compilar
         run: dotnet build SaasEstetica.slnx --no-restore -c Release
 
+      # Script que o deploy aplica no banco (card E01-07). Idempotente: pode rodar de novo
+      # num banco que já tem parte das migrations.
+      - name: Gerar script das migrations
+        run: >
+          dotnet tool restore &&
+          dotnet ef migrations script --idempotent --no-build -c Release
+          --project src/SaasEstetica.Infrastructure
+          --startup-project src/SaasEstetica.Web
+          --output artefatos/migrations.sql
+
+      - name: Publicar script das migrations
+        uses: actions/upload-artifact@v7
+        with:
+          name: script-migrations
+          path: artefatos/migrations.sql
+          retention-days: 14
+
       # Testes de integração usam Testcontainers (Docker já vem no runner ubuntu).
       # Testes E2E (Playwright) ficam de fora: rodam contra homologação em workflow próprio.
       - name: Testar
