@@ -1,0 +1,42 @@
+@model string?
+@{
+    Layout = "_LayoutPublico";
+    ViewData["Title"] = "Página pública de exemplo";
+    var servicos = new[]
+    {
+        (Nome: "Limpeza de pele", Detalhe: "1 h · R$ 150,00"),
+        (Nome: "Design de sobrancelhas", Detalhe: "40 min · R$ 60,00"),
+        (Nome: "Drenagem linfática", Detalhe: "1 h · R$ 130,00"),
+    };
+}
+
+<h1>Agende seu horário</h1>
+<p>Escolha o serviço, a profissional e o horário. A confirmação chega por e-mail.</p>
+
+<ul class="lista-servicos" role="list">
+    @foreach (var servico in servicos)
+    {
+        <li class="cartao servico">
+            <div>
+                <h2 class="servico__nome">@servico.Nome</h2>
+                <p class="servico__detalhe">@servico.Detalhe</p>
+            </div>
+            <a class="botao botao--marca" href="#">Agendar<span class="visualmente-oculto"> @servico.Nome.ToLowerInvariant()</span></a>
+        </li>
+    }
+</ul>
+
+<section class="cartao" aria-labelledby="onde-estamos">
+    <h2 id="onde-estamos">Onde estamos</h2>
+    <p>Rua das Flores, 123, Manaíra, João Pessoa</p>
+    <p>WhatsApp: <a href="#">(83) 99999-0000</a></p>
+</section>
+
+@* Só no guia: o QA troca a cor e o logo para ver o layout com outras marcas. *@
+<form class="guia__teste-cor cartao" method="get">
+    <label for="cor">Testar outra cor da marca</label>
+    <input id="cor" name="cor" type="color" value="@CorDaMarca.De(Model).Fundo" />
+    <label class="campo--opcao"><input type="checkbox" name="semLogo" value="true" /> Sem logo</label>
+    <button type="submit" class="botao botao--secundario">Aplicar</button>
+    <a href="~/guia">Voltar ao guia</a>
+</form>
