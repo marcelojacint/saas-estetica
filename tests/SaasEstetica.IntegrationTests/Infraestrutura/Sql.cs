@@ -30,6 +30,26 @@ public static class Sql
         return await comando.ExecuteScalarAsync();
     }
 
+    /// <summary>
+    /// SQL direto, como o Dapper faria, com o tenant na sessão do jeito que a aplicação põe (read_only).
+    /// Sem tenant, a sessão fica vazia. O SQL pode usar o parâmetro @tenant.
+    /// </summary>
+    public static async Task<object?> EscalarNaSessao(string banco, Guid? tenant, string sql)
+    {
+        await using var conexao = new SqlConnection(banco);
+        await conexao.OpenAsync();
+        if (tenant is { } id)
+        {
+            await using var sessao = new SqlCommand("EXEC sp_set_session_context @key = N'TenantId', @value = @tenant, @read_only = 1", conexao);
+            sessao.Parameters.AddWithValue("@tenant", id);
+            await sessao.ExecuteNonQueryAsync();
+        }
+
+        await using var comando = new SqlCommand(sql, conexao);
+        comando.Parameters.AddWithValue("@tenant", (object?)tenant ?? DBNull.Value);
+        return await comando.ExecuteScalarAsync();
+    }
+
     public static async Task CriarBancoVazio(string banco)
     {
         var nome = new SqlConnectionStringBuilder(banco).InitialCatalog;
