@@ -4,8 +4,9 @@
 |---|---|
 | `procedures/` | Stored procedures (ex.: `sp_ReservarHorario`) |
 | `seguranca/` | Row-Level Security: schema `seguranca`, função de predicado e `SECURITY POLICY` por tabela com `TenantId` |
+| `seed/` | Dados fictícios para desenvolvimento local (`demonstracao.sql`) |
 
-Todo script daqui é versionado e aplicado por migration. Nada roda "na mão" em homologação ou produção.
+Os scripts de `procedures/` e `seguranca/` são versionados e aplicados por migration. Nada roda "na mão" em homologação ou produção. A exceção é o `seed/`, que só roda na sua máquina, à mão, e nunca entra numa migration.
 Ver [ADR 0002](../docs/adr/0002-multitenancy-banco-unico.md) e [ADR 0003](../docs/adr/0003-banco-sql-server.md).
 
 ## Como um script chega no banco
