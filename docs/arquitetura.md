@@ -69,7 +69,7 @@ SaasEstetica.slnx
 | `Plataforma` | `/plataforma/...` | Admin da plataforma | Sem tenant; acesso explícito e auditado |
 | Webhooks | `/webhooks/asaas` | Gateway | Identificador externo da assinatura |
 
-O `ResolucaoDeTenantFilter` (Web) faz essa resolução antes de cada action e preenche o `ITenantContext` da requisição. Na área pública, slug inexistente dá 404 e estabelecimento suspenso ou cancelado mostra uma página neutra. No painel, sem claim `tenant_id` válida, a resposta é 403.
+O `ResolucaoDeTenantFilter` (Web) faz essa resolução antes de cada action e preenche o `ITenantContext` da requisição. O login da equipe fica no endereço do estabelecimento (`/{slug}/painel/entrar`, área pública), então a busca da conta já roda isolada; `/entrar` pergunta o endereço e encaminha. No painel, o filtro também confere o carimbo de segurança da conta logo depois de definir o tenant: o validador padrão do Identity roda antes de o tenant existir e não acharia a conta. Detalhes em [`specs/040-login-por-tenant/`](../specs/040-login-por-tenant/). Na área pública, slug inexistente dá 404 e estabelecimento suspenso ou cancelado mostra uma página neutra. No painel, sem claim `tenant_id` válida, a resposta é 403.
 
 ## 3. Multitenancy
 

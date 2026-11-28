@@ -100,6 +100,7 @@ dados dele; trocar a senha numa conta não muda a outra; o bloqueio de uma não 
 - Vários pedidos de recuperação seguidos: os links pendentes valem até o primeiro ser usado. Pedir um link novo não derruba as sessões abertas, senão bastaria pedir recuperações seguidas para tirar alguém do painel.
 - O e-mail é digitado com letras maiúsculas ou espaços nas pontas: é tratado como o mesmo e-mail.
 - A sessão está aberta e a senha é trocada (pela recuperação): as outras sessões abertas daquela conta deixam de valer.
+- A conta está bloqueada e a pessoa redefine a senha pelo link: o bloqueio sai na hora, porque ela acabou de provar que é dona do e-mail.
 - O formulário de login é enviado sem passar pela página do sistema (ataque de outro site): é recusado.
 
 ## Requirements *(mandatory)*

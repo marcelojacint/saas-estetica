@@ -77,6 +77,8 @@ O `database update` cria o banco `SaasEstetica` no SQL Server do compose e aplic
 docker compose exec -T sqlserver /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Dev_SaasEstetica2026 -d SaasEstetica -b -i /dev/stdin < database/seed/demonstracao.sql
 ```
 
+O seed também cria a conta `dona@demonstracao.local`, sem senha, para nenhuma credencial ficar no repositório. Na primeira vez, abra http://localhost:5189/studio-demonstracao/painel/esqueci-a-senha, informe esse e-mail e use o link que chega no Mailpit (http://localhost:8025) para criar a senha. Depois, entre por http://localhost:5189/entrar.
+
  Procedures e scripts de segurança seguem as regras de [`database/README.md`](database/README.md). O CI gera o script idempotente das migrations e publica como artefato `script-migrations`.
 
 ### Regras do build
