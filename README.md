@@ -29,17 +29,30 @@ scripts/  automações do GitHub (backlog → cards, status do quadro)
 .github/  CI, CodeQL, revisão de dependências, padrão de PR, templates
 ```
 
-## Rodando localmente
+## Rodando do zero
 
-Pré-requisitos: .NET SDK 10 e Docker.
+Pré-requisitos:
+
+- [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0). O `global.json` pede a 10.0.100 ou mais nova da linha 10.0.
+- Git.
+- Docker. Ainda não é usado; entra no card E01-03 (SQL Server e Mailpit) e nos testes de integração com Testcontainers.
 
 ```bash
-dotnet build SaasEstetica.slnx
-dotnet test SaasEstetica.slnx --filter "Category!=E2E"
-dotnet run --project src/SaasEstetica.Web
+git clone https://github.com/marcelojacint/saas-estetica.git
+cd saas-estetica
+dotnet build SaasEstetica.slnx                          # restaura os pacotes e compila
+dotnet test SaasEstetica.slnx --filter "Category!=E2E"  # os mesmos testes do CI
+dotnet run --project src/SaasEstetica.Web               # abre em http://localhost:5189
 ```
 
-O ambiente com SQL Server e Mailpit via Docker Compose chega no card E01-03.
+Para HTTPS, use `--launch-profile https` (https://localhost:7014) e gere o certificado de desenvolvimento com `dotnet dev-certs https --trust`.
+
+### Regras do build
+
+- Aviso do compilador quebra o build: `TreatWarningsAsErrors` está ligado em toda a solução. Corrija o aviso em vez de suprimir.
+- `Directory.Build.props` define framework, versão da linguagem, nullable e usings para todos os projetos. Não repita essas propriedades nos `.csproj`.
+- As versões dos pacotes NuGet ficam todas em `Directory.Packages.props`. No `.csproj` vai só o nome: `<PackageReference Include="Pacote" />`.
+- O teste em `tests/SaasEstetica.UnitTests/Arquitetura` confere a regra de dependência entre camadas. Projeto novo em `src/` precisa entrar nesse teste.
 
 ## Workflows
 

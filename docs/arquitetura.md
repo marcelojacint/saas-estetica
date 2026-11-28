@@ -57,7 +57,7 @@ SaasEstetica.slnx
 └── docs/
 ```
 
-**Regra de dependência**: `Web → Application → Domain` e `Infrastructure → Application/Domain`. O Domain não referencia nada. A Application define interfaces (`IAgendamentoRepository`, `IGatewayPagamento`, `ITenantContext`) que a Infrastructure implementa.
+**Regra de dependência**: `Web → Application → Domain` e `Infrastructure → Application/Domain`. O Domain não referencia nada. A Application define interfaces (`IAgendamentoRepository`, `IGatewayPagamento`, `ITenantContext`) que a Infrastructure implementa. A Web referencia a Infrastructure só para registrar os serviços na injeção de dependência e não acessa o `DbContext` direto. O teste `tests/SaasEstetica.UnitTests/Arquitetura` confere essas referências no `dotnet test` local e no CI.
 
 ### Áreas do MVC
 
