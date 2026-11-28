@@ -6,9 +6,17 @@ Já instalados no seu ambiente: **skill de design** (telas) e **skill de humaniz
 
 ## Kit essencial (instalar agora)
 
+O spec-kit já vem com o repositório: quem usa o Claude Code aqui recebe as skills `/speckit-*` sem instalar nada. O CLI `specify` só é preciso para atualizar a versão:
+
+```bash
+python3 -m venv ~/.local/share/spec-kit/venv
+~/.local/share/spec-kit/venv/bin/pip install "git+https://github.com/github/spec-kit.git@v1.4.0"
+~/.local/share/spec-kit/venv/bin/specify init --here --force --non-interactive --integration claude --script sh
+```
+
 | # | Repositório | ⭐ | Para que serve aqui | Em que coluna do quadro |
 |---|---|---|---|---|
-| 1 | [github/spec-kit](https://github.com/github/spec-kit) | 151,9 mil | Transforma cada card em especificação, plano técnico e lista de tarefas antes de codar. O PRD já existe, então o spec-kit trabalha card a card | Refinamento → Pronto |
+| 1 | [github/spec-kit](https://github.com/github/spec-kit) | 151,9 mil | Transforma cada card em especificação, plano técnico e lista de tarefas antes de codar. O PRD já existe, então o spec-kit trabalha card a card. **Instalado (v1.4.0)**: as skills `/speckit-*` estão em `.claude/skills/` e a constituição em `.specify/memory/constitution.md` | Refinamento → Pronto |
 | 2 | [obra/superpowers](https://github.com/obra/superpowers) | 327,8 mil | Dá ao agente um processo disciplinado: planejar, escrever o teste primeiro e revisar. Casa com a regra de cobertura do PRD | Em desenvolvimento |
 | 3 | [upstash/context7](https://github.com/upstash/context7) (MCP) | 65,5 mil | Documentação atualizada de .NET 10, EF Core 10 e ASP.NET Core. Evita o agente usar API antiga | Em desenvolvimento |
 | 4 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | 199,6 mil | Segura o agente para não criar abstrações à toa. Clean Architecture costuma inchar com IA | Em desenvolvimento / revisão |

@@ -26,6 +26,7 @@ Sistema por assinatura para clínicas de estética, studios de beleza e profissi
 src/      Domain · Application · Infrastructure · Web (MVC)
 tests/    UnitTests · IntegrationTests · E2E (Playwright)
 docs/     PRD, arquitetura, ADRs, fluxo, backlog
+specs/    specs dos cards de 5 pontos ou mais (spec-kit): spec, plano e tarefas
 scripts/  automações do GitHub (backlog → cards, status do quadro)
 .github/  CI, CodeQL, revisão de dependências, padrão de PR, templates
 ```
