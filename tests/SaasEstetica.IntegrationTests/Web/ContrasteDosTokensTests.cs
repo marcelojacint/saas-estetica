@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using SaasEstetica.IntegrationTests.Infraestrutura;
 using SaasEstetica.Web.Apresentacao;
 
 namespace SaasEstetica.IntegrationTests.Web;
@@ -64,19 +65,8 @@ public partial class ContrasteDosTokensTests
 
     private static Dictionary<string, string> LerCores()
     {
-        var css = File.ReadAllText(Path.Join(RaizDoRepositorio(), "src", "SaasEstetica.Web", "wwwroot", "css", "tokens.css"));
+        var css = File.ReadAllText(Path.Join(Sql.RaizDoRepositorio(), "src", "SaasEstetica.Web", "wwwroot", "css", "tokens.css"));
         return CorHex().Matches(css).ToDictionary(m => m.Groups["nome"].Value, m => m.Groups["hex"].Value.ToLowerInvariant());
-    }
-
-    private static string RaizDoRepositorio()
-    {
-        for (var pasta = new DirectoryInfo(AppContext.BaseDirectory); pasta is not null; pasta = pasta.Parent)
-        {
-            if (File.Exists(Path.Join(pasta.FullName, "SaasEstetica.slnx")))
-                return pasta.FullName;
-        }
-
-        throw new InvalidOperationException("SaasEstetica.slnx não encontrado acima da pasta dos testes.");
     }
 
     [GeneratedRegex(@"--cor-(?<nome>[a-z-]+):\s*(?<hex>#[0-9a-fA-F]{6})\s*;")]

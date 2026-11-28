@@ -2,8 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using SaasEstetica.Application.Tenancy;
 using SaasEstetica.Infrastructure.Persistencia;
 using SaasEstetica.Infrastructure.Persistencia.Interceptadores;
+using SaasEstetica.Infrastructure.Tenancy;
 
 namespace SaasEstetica.Infrastructure;
 
@@ -22,6 +24,7 @@ public static class ServicosDaInfraestrutura
         services.TryAddSingleton(TimeProvider.System);
         services.AddDbContext<SaasEsteticaDbContext>((provider, options) =>
             options.ConfigurarPersistencia(connectionString, provider.GetRequiredService<TimeProvider>()));
+        services.AddScoped<ICatalogoDeTenants, CatalogoDeTenants>();
 
         return services;
     }
