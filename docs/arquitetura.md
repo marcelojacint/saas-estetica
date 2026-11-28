@@ -18,8 +18,7 @@ flowchart LR
         I[Infrastructure<br/>EF Core, Dapper, Asaas, e-mail]
         BG[Workers<br/>outbox, lembretes, cobrança]
     end
-    DB[(SQL Server<br/>banco compartilhado)]
-    DBX[(Banco dedicado<br/>tenant promovido)]
+    DB[(SQL Server<br/>banco único)]
     GW[Asaas]
     MAIL[Provedor de e-mail]
     WA[WhatsApp Cloud API<br/>Fase 2]
@@ -30,7 +29,6 @@ flowchart LR
     W --> A --> D
     A --> I
     I --> DB
-    I -.-> DBX
     I --> GW
     GW -- webhooks --> W
     BG --> I
@@ -74,7 +72,7 @@ O `ResolucaoDeTenantFilter` (Web) faz essa resolução antes de cada action e pr
 ## 3. Multitenancy
 
 ### 3.1 Modelo
-Banco compartilhado, esquema compartilhado, coluna `TenantId` (`uniqueidentifier`) em toda tabela de dados de estabelecimento, com caminho planejado para **banco dedicado por tenant** (híbrido). Detalhes e alternativas no [ADR 0002](adr/0002-multitenancy-banco-unico.md).
+**Um único banco**, esquema compartilhado, coluna `TenantId` (`uniqueidentifier`) em toda tabela de dados de estabelecimento. A empresa que assina (`Tenants`) é a raiz: toda entidade `ITenantOwned` tem chave estrangeira de `TenantId` para `Tenants.Id`, criada por convenção, sem exclusão em cascata. Não há banco dedicado por tenant. Decisões no [ADR 0002](adr/0002-multitenancy-banco-unico.md) e no [ADR 0005](adr/0005-banco-unico-sem-banco-dedicado.md).
 
 ### 3.2 Catálogo de tenants
 
@@ -85,11 +83,10 @@ Tenants
   Nome              nvarchar(120)
   Status            tinyint      -- Teste, Ativo, Restrito, Suspenso, Cancelado
   Fuso              varchar(50)  -- 'America/Sao_Paulo'
-  BancoDedicado     varchar(100) NULL  -- nome do segredo com a connection string; NULL = compartilhado
   CriadoEm          datetimeoffset
 ```
 
-O catálogo fica sempre no banco principal. Um `ITenantConnectionResolver` lê `BancoDedicado` (com cache) e devolve a connection string certa para o `DbContext` da requisição.
+O catálogo é global: não tem `TenantId` e fica fora do filtro de tenant e da RLS. As outras tabelas apontam para ele.
 
 ### 3.3 Barreiras de isolamento
 
@@ -106,19 +103,13 @@ A política não é escrita à mão: o procedimento `seguranca.sp_AtualizarPolit
 - **Isolamento por entidade**: cada `ITenantOwned` é descoberta por reflexão; o teste grava o exemplo dela nos tenants A e B e confere que A não enxerga B pelo EF e por SQL direto. Cada barreira é testada sozinha: o teste pelo EF roda num banco sem RLS, e só o teste por SQL liga a RLS.
 
 ### 3.4 Chaves e índices
-- `Id` em `Guid` gerado na aplicação (`Guid.CreateVersion7()`), único em qualquer banco. É isso que permite mover um tenant sem renumerar nada.
+- `Id` em `Guid` gerado na aplicação (`Guid.CreateVersion7()`), único em qualquer banco. Isso permite exportar ou restaurar os dados de um estabelecimento sem colisão nem renumeração.
+- Toda tabela do estabelecimento tem chave estrangeira de `TenantId` para `Tenants.Id` (convenção no `SaasEsteticaDbContext`, conferida pelo teste `Toda_entidade_do_tenant_aponta_para_a_empresa`).
 - Atenção: o SQL Server ordena `uniqueidentifier` por um critério próprio, então o GUID v7 não chega a ser sequencial para ele. Nas tabelas grandes (Agendamentos), o índice clusterizado fica em `(TenantId, Inicio)` e a PK `Id` como não clusterizada.
 - Índices únicos sempre compostos com o tenant: `UNIQUE (TenantId, NormalizedEmail)`, `UNIQUE (TenantId, Telefone)` e assim por diante.
 
-### 3.5 Promoção de tenant para banco dedicado (Fase 3)
-1. Criar o banco novo e aplicar as mesmas migrations.
-2. Colocar o tenant em modo manutenção (somente leitura) por alguns minutos.
-3. Copiar as linhas `WHERE TenantId = @id` de cada tabela, respeitando a ordem das chaves estrangeiras.
-4. Validar contagens e checksums por tabela.
-5. Preencher `Tenants.BancoDedicado` e limpar o cache do resolver.
-6. Tirar o tenant da manutenção. Depois do período de segurança, apagar os dados dele do banco compartilhado.
-
-Workers e jobs percorrem os tenants pelo catálogo e abrem a conexão certa para cada um. As migrations rodam no banco compartilhado e em todos os dedicados (runner de migrations no pipeline de deploy).
+### 3.5 Restauração de um único estabelecimento (Fase 3)
+Com banco único, desfazer um erro num estabelecimento sem afetar os outros é: restaurar o backup num banco temporário, copiar só as linhas `WHERE TenantId = @id` (na ordem das chaves estrangeiras) e validar contagens. O runbook é o card #114.
 
 ## 4. Modelo de domínio (MVP)
 

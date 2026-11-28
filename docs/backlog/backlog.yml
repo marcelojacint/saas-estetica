@@ -62,7 +62,7 @@ milestones:
   - { titulo: "M1 — MVP Operação", descricao: "Estabelecimento, profissionais, serviços, clientes e agenda interna." }
   - { titulo: "M2 — MVP Online e Cobrança", descricao: "Página pública, portal da cliente, e-mails, assinatura, LGPD. Saída: piloto pago." }
   - { titulo: "M3 — Fase 2 Retenção", descricao: "WhatsApp, sinal Pix, pacotes, anamnese, lista de espera, recursos." }
-  - { titulo: "M4 — Fase 3 Escala", descricao: "Financeiro, comissões, estoque, multiunidade, banco dedicado." }
+  - { titulo: "M4 — Fase 3 Escala", descricao: "Financeiro, comissões, estoque, multiunidade, restauração por estabelecimento." }
 
 epicos:
   # ───────────────────────────── M0 ─────────────────────────────
@@ -184,7 +184,7 @@ epicos:
     titulo: "Multitenancy e plataforma"
     milestone: "M0 — Fundação"
     prioridade: P0
-    descricao: "Banco único com TenantId, três barreiras de isolamento, catálogo de tenants preparado para banco dedicado, onboarding e painel da plataforma."
+    descricao: "Banco único com TenantId e a empresa como raiz (ADR 0005), três barreiras de isolamento, catálogo de tenants, onboarding e painel da plataforma."
     historias:
       - id: E02-01
         titulo: "Catálogo de tenants e contexto do tenant por requisição"
@@ -194,7 +194,7 @@ epicos:
         estimativa: 3
         descricao: "Toda requisição sabe a qual estabelecimento pertence."
         criterios:
-          - "Tabela Tenants (Id, Slug, Nome, Status, Fuso, BancoDedicado, CriadoEm)"
+          - "Tabela Tenants (Id, Slug, Nome, Status, Fuso, CriadoEm)"
           - "ITenantContext disponível por injeção de dependência"
           - "Painel resolve o tenant pela claim tenant_id; páginas públicas pelo slug da URL"
           - "Slug inexistente retorna 404; tenant suspenso mostra página neutra"
@@ -241,18 +241,6 @@ epicos:
           - "Entidade nova sem filtro faz o teste falhar"
           - "Roda no CI de todo PR"
         prd: "8"
-      - id: E02-05
-        titulo: "Resolver de conexão por tenant (preparar banco dedicado)"
-        tipo: tarefa técnica
-        areas: [backend, banco de dados]
-        prioridade: P1
-        estimativa: 2
-        descricao: "Deixar pronto o ponto de extensão para um tenant usar banco próprio no futuro."
-        criterios:
-          - "ITenantConnectionResolver devolve a connection string do banco compartilhado ou do dedicado"
-          - "Cache com invalidação quando o catálogo muda"
-          - "Teste de integração com dois bancos: tenant dedicado lê e grava só no banco dele"
-        prd: "9.2"
       - id: E02-06
         titulo: "Cadastro público do estabelecimento"
         tipo: história
@@ -294,6 +282,20 @@ epicos:
           - "Detalhe do tenant sem dados de clientes finais"
           - "Toda visualização de detalhe registrada na auditoria"
         prd: "6.1"
+
+      - id: E02-09
+        titulo: "Banco único: chave estrangeira para a empresa em toda tabela do estabelecimento"
+        tipo: tarefa técnica
+        areas: [banco de dados, segurança]
+        prioridade: P0
+        estimativa: 3
+        descricao: "Um único banco para todos os estabelecimentos, para gerar menos custo, com a empresa (quem paga) como raiz dos dados (ADR 0005)."
+        criterios:
+          - "Toda entidade ITenantOwned tem chave estrangeira de TenantId para Tenants.Id, criada por convenção, sem exclusão em cascata"
+          - "O teste de isolamento falha se uma entidade do estabelecimento ficar sem essa chave estrangeira"
+          - "ADR registra a decisão de banco único sem banco dedicado; ADR 0002, PRD e arquitetura atualizados"
+          - "Coluna BancoDedicado removida do catálogo de tenants"
+        prd: "9.2"
 
   - id: E03
     titulo: "Identidade e acesso"
@@ -1286,31 +1288,8 @@ epicos:
     titulo: "Escala da plataforma"
     milestone: "M4 — Fase 3 Escala"
     prioridade: P3
-    descricao: "Promoção de tenant para banco dedicado, migrations em vários bancos, restauração por tenant e PWA."
+    descricao: "Restauração por estabelecimento e PWA. O banco é único (ADR 0005): não há banco dedicado."
     historias:
-      - id: E18-01
-        titulo: "Ferramenta de promoção de tenant para banco dedicado"
-        tipo: tarefa técnica
-        areas: [banco de dados, devops]
-        prioridade: P3
-        estimativa: 8
-        descricao: "Mover os dados de um tenant do banco compartilhado para um banco próprio com segurança."
-        criterios:
-          - "Comando que cria o banco, aplica migrations, coloca o tenant em manutenção, copia, valida contagens e checksums e aponta o catálogo"
-          - "Rollback documentado se a validação falhar"
-          - "Ensaio em homologação com tenant de teste"
-        prd: "9.2"
-      - id: E18-02
-        titulo: "Runner de migrations para todos os bancos"
-        tipo: tarefa técnica
-        areas: [devops, banco de dados]
-        prioridade: P3
-        estimativa: 3
-        descricao: "Aplicar migrations no banco compartilhado e em todos os dedicados no deploy."
-        criterios:
-          - "Lista de bancos lida do catálogo de tenants"
-          - "Deploy só segue se todos os bancos migrarem"
-        prd: "9.2"
       - id: E18-03
         titulo: "Runbook de restauração de um único tenant"
         tipo: tarefa técnica

@@ -13,7 +13,7 @@ SaaS multitenant de agendamento e gestão para estéticas. Produto: [`docs/PRD.m
 
 ## Regras que não se quebram
 1. **Isolamento de tenant**
-   - Toda entidade de dados de estabelecimento implementa `ITenantOwned` e tem `TenantId`.
+   - Um único banco (ADR 0005): toda entidade de dados de estabelecimento implementa `ITenantOwned`, tem `TenantId` e aponta para a empresa (`Tenants`) por chave estrangeira, criada por convenção.
    - Nunca use `IgnoreQueryFilters()` fora da área `Plataforma`. Lá, ignore só o filtro de tenant (`IgnoreQueryFilters([SaasEsteticaDbContext.FiltroDoTenant])`), em código dentro de uma pasta `Plataforma`; um teste de arquitetura confere.
    - Índices e chaves únicas começam por `TenantId` (o teste confere os índices únicos e as chaves alternativas).
    - Tabela nova entra na política de Row-Level Security: a migration que cria a tabela termina com `EXEC seguranca.sp_AtualizarPoliticaTenant` (teste confere; ver `database/README.md`).

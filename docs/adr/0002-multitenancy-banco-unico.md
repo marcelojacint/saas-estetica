@@ -1,6 +1,6 @@
 # ADR 0002 — Multitenancy em banco único com promoção para banco dedicado
 
-- **Status**: aceita
+- **Status**: aceita, substituída em parte pela [ADR 0005](0005-banco-unico-sem-banco-dedicado.md): não há banco dedicado nem a coluna `BancoDedicado`; o resto continua valendo
 - **Data**: 27/11/2026
 
 ## Contexto

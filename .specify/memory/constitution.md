@@ -8,8 +8,9 @@ que é a fonte quando houver dúvida. As duas coisas mudam juntas.
 
 ### I. Isolamento de tenant (inegociável)
 
-Nenhum estabelecimento vê dados de outro, nem por erro de código. Todo dado de estabelecimento
-implementa `ITenantOwned` e passa pelas três barreiras: filtro de consulta do EF, `TenantInterceptor`
+Nenhum estabelecimento vê dados de outro, nem por erro de código. Todos ficam num único banco (ADR 0005),
+com a empresa (`Tenants`) como raiz: todo dado de estabelecimento implementa `ITenantOwned`, aponta para a
+empresa por chave estrangeira e passa pelas três barreiras: filtro de consulta do EF, `TenantInterceptor`
 na gravação e Row-Level Security no SQL Server. Índices únicos e chaves alternativas começam por
 `TenantId`. Tabela nova com `TenantId` entra na política de RLS pela migration, e entidade nova ganha
 exemplo em `ExemplosDeIsolamento`. Só a área Plataforma ignora o filtro de tenant, de forma explícita e
@@ -79,4 +80,4 @@ do produto. Mudanças nesta constituição entram por PR, junto com o `AGENTS.md
 estiver lá, e seguem versionamento semântico: MAJOR quando um princípio sai ou muda de sentido, MINOR
 quando um princípio ou seção entra, PATCH para redação.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 1.1.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
