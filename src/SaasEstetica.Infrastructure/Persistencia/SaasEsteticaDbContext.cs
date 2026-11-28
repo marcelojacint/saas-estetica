@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
+using SaasEstetica.Application.Tenancy;
 using SaasEstetica.Domain;
 using SaasEstetica.Domain.Tenants;
 
@@ -9,22 +10,47 @@ namespace SaasEstetica.Infrastructure.Persistencia;
 
 public class SaasEsteticaDbContext : DbContext
 {
-    public SaasEsteticaDbContext(DbContextOptions<SaasEsteticaDbContext> options)
-        : base(options)
-    {
-    }
+    /// <summary>Nome do filtro de consulta por tenant. Só a área Plataforma pode ignorá-lo, e só ele.</summary>
+    public const string FiltroDoTenant = "Tenant";
+
+    private readonly ITenantContext _tenant;
+
+    public SaasEsteticaDbContext(DbContextOptions<SaasEsteticaDbContext> options, ITenantContext tenant)
+        : base(options) => _tenant = tenant;
 
     /// <summary>Para contextos derivados, como o dos testes de integração.</summary>
-    protected SaasEsteticaDbContext(DbContextOptions options)
-        : base(options)
-    {
-    }
+    protected SaasEsteticaDbContext(DbContextOptions options, ITenantContext tenant)
+        : base(options) => _tenant = tenant;
+
+    /// <summary>Tenant da requisição, ou nenhum. O TenantInterceptor confere as gravações contra ele.</summary>
+    internal Guid? TenantIdAtual => _tenant.Atual?.Id;
+
+    // Sem tenant, o filtro compara com Guid.Empty e a consulta não devolve nada.
+    private Guid TenantIdDoFiltro => _tenant.Atual?.Id ?? Guid.Empty;
 
     /// <summary>Catálogo de tenants (global, sem filtro de tenant).</summary>
     public DbSet<Tenant> Tenants => Set<Tenant>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SaasEsteticaDbContext).Assembly);
+
+        // Primeira barreira de isolamento: toda entidade ITenantOwned só enxerga o tenant atual.
+        // Fica por último para pegar tudo o que já está no modelo (contextos derivados registram antes de chamar a base).
+        var doTenant = modelBuilder.Model.GetEntityTypes()
+            .Where(t => t.BaseType is null && t.ClrType.IsAssignableTo(typeof(ITenantOwned)))
+            .Select(t => t.ClrType)
+            .ToList();
+        foreach (var tipo in doTenant)
+            AplicarFiltroDoTenantMetodo.MakeGenericMethod(tipo).Invoke(this, [modelBuilder]);
+    }
+
+    private static readonly System.Reflection.MethodInfo AplicarFiltroDoTenantMetodo =
+        typeof(SaasEsteticaDbContext).GetMethod(nameof(AplicarFiltroDoTenant), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+
+    private void AplicarFiltroDoTenant<TEntidade>(ModelBuilder modelBuilder)
+        where TEntidade : class, ITenantOwned =>
+        modelBuilder.Entity<TEntidade>().HasQueryFilter(FiltroDoTenant, e => e.TenantId == TenantIdDoFiltro);
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
         configurationBuilder.Conventions.Add(_ => new IdGeradoNaAplicacao());

@@ -50,6 +50,22 @@ public class DependenciasEntreCamadasTests
         Assert.All(projetos, projeto => Assert.Contains(projeto, ReferenciasPermitidas.Keys));
     }
 
+    [Fact]
+    public void Filtro_de_tenant_so_e_ignorado_em_codigo_da_Plataforma()
+    {
+        // AGENTS.md, regra 1. Código da Plataforma fica em pastas chamadas Plataforma (área do MVC, casos de uso etc.).
+        var foraDaPlataforma = Directory
+            .EnumerateFiles(Path.Join(RaizDoRepositorio, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(arquivo => !Pastas(arquivo).Intersect(["bin", "obj", "Plataforma"]).Any())
+            .Where(arquivo => File.ReadAllText(arquivo).Contains(".IgnoreQueryFilters("))
+            .Select(arquivo => Path.GetRelativePath(RaizDoRepositorio, arquivo));
+
+        Assert.Empty(foraDaPlataforma);
+    }
+
+    private static string[] Pastas(string arquivo) =>
+        Path.GetDirectoryName(arquivo)!.Split(Path.DirectorySeparatorChar);
+
     private static XDocument Csproj(string projeto) =>
         XDocument.Load(Path.Join(RaizDoRepositorio, "src", projeto, $"{projeto}.csproj"));
 

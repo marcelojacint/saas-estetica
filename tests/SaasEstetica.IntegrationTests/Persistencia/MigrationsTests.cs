@@ -37,5 +37,5 @@ public class MigrationsTests(SqlServerFixture sqlServer)
     }
 
     private static SaasEsteticaDbContext Contexto(string banco) =>
-        new(new DbContextOptionsBuilder<SaasEsteticaDbContext>().ConfigurarPersistencia(banco, TimeProvider.System).Options);
+        new(new DbContextOptionsBuilder<SaasEsteticaDbContext>().ConfigurarPersistencia(banco, TimeProvider.System).Options, new TenantFixo());
 }

@@ -79,7 +79,7 @@ public class ConvencoesDeGravacaoTests(SqlServerFixture sqlServer) : IAsyncLifet
     }
 
     private ContextoDeTeste NovoContexto() =>
-        new(new DbContextOptionsBuilder<ContextoDeTeste>().ConfigurarPersistencia(_banco, _relogio).Options);
+        new(new DbContextOptionsBuilder<ContextoDeTeste>().ConfigurarPersistencia(_banco, _relogio).Options, new TenantFixo());
 
     private async Task<EntidadeDeTeste> Gravar(EntidadeDeTeste entidade)
     {
