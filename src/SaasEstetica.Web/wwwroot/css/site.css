@@ -452,3 +452,8 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Acesso da equipe (spec 040) ──────────────────────── */
+.painel__sair { margin-top: auto; padding: 0 var(--espaco-1); }
+.folha .painel__sair { margin-top: var(--espaco-4); }
+.acesso__alternativa { margin-top: var(--espaco-5); }

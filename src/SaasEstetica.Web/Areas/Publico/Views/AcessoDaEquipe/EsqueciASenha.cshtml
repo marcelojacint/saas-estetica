@@ -1,0 +1,29 @@
+@model SaasEstetica.Web.Models.Acesso.EsqueciASenha
+@{
+    ViewData["Title"] = "Esqueci a senha";
+}
+<h1>Esqueci a senha</h1>
+
+@if (Model.Enviado)
+{
+    <div class="cartao" role="status">
+        <p>@SaasEstetica.Application.Acesso.PedirRecuperacaoDeSenha.Confirmacao</p>
+        <p class="texto-suave">O link vale por 1 hora. Se não chegar em alguns minutos, olhe a caixa de spam.</p>
+    </div>
+}
+else
+{
+    <p>Informe o e-mail da sua conta. Vamos mandar um link para você criar uma senha nova.</p>
+
+    <form class="formulario" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="resumo-de-erros"></div>
+        <div class="campo">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" />
+            <span asp-validation-for="Email"></span>
+        </div>
+        <button type="submit" class="botao botao--marca">Enviar link</button>
+    </form>
+}
+
+<p class="acesso__alternativa"><a asp-action="Entrar" asp-route-slug="@ViewContext.RouteData.Values["slug"]">Voltar para o login</a></p>

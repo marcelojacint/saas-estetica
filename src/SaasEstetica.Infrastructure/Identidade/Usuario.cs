@@ -1,0 +1,39 @@
+using Microsoft.AspNetCore.Identity;
+using SaasEstetica.Domain;
+
+namespace SaasEstetica.Infrastructure.Identidade;
+
+/// <summary>
+/// Conta de uma pessoa da equipe num estabelecimento (ASP.NET Core Identity). Como todo dado de
+/// estabelecimento, é <see cref="ITenantOwned"/>: o mesmo e-mail pode ter contas em estabelecimentos
+/// diferentes, cada uma com senha, bloqueio e sessão próprios.
+/// </summary>
+public sealed class Usuario : IdentityUser<Guid>, ITenantOwned
+{
+    public Usuario(string email)
+    {
+        Id = Guid.CreateVersion7();
+        UserName = email;
+        Email = email;
+        EmailConfirmed = true; // a confirmação obrigatória chega com o cadastro do estabelecimento (E02-06)
+        SecurityStamp = Guid.NewGuid().ToString("N");
+    }
+
+    public Guid TenantId { get; private set; }
+}
+
+// Tabelas auxiliares do Identity, também isoladas por tenant.
+public sealed class ClaimDoUsuario : IdentityUserClaim<Guid>, ITenantOwned
+{
+    public Guid TenantId { get; private set; }
+}
+
+public sealed class LoginDoUsuario : IdentityUserLogin<Guid>, ITenantOwned
+{
+    public Guid TenantId { get; private set; }
+}
+
+public sealed class TokenDoUsuario : IdentityUserToken<Guid>, ITenantOwned
+{
+    public Guid TenantId { get; private set; }
+}

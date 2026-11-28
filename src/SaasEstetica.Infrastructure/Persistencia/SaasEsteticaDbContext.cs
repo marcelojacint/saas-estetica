@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -5,10 +6,15 @@ using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using SaasEstetica.Application.Tenancy;
 using SaasEstetica.Domain;
 using SaasEstetica.Domain.Tenants;
+using SaasEstetica.Infrastructure.Identidade;
 
 namespace SaasEstetica.Infrastructure.Persistencia;
 
-public class SaasEsteticaDbContext : DbContext
+/// <summary>
+/// Contexto da aplicação. Herda do contexto do Identity (só usuários, sem papéis por enquanto) para que as
+/// tabelas de login passem pelo mesmo isolamento de tenant que o resto.
+/// </summary>
+public class SaasEsteticaDbContext : IdentityUserContext<Usuario, Guid, ClaimDoUsuario, LoginDoUsuario, TokenDoUsuario>
 {
     /// <summary>Nome do filtro de consulta por tenant. Só a área Plataforma pode ignorá-lo, e só ele.</summary>
     public const string FiltroDoTenant = "Tenant";
@@ -36,6 +42,8 @@ public class SaasEsteticaDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Primeiro a configuração padrão do Identity; as nossas ajustam por cima (nomes, índices por tenant).
+        base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SaasEsteticaDbContext).Assembly);
 
         // Primeira barreira de isolamento: toda entidade ITenantOwned só enxerga o tenant atual.

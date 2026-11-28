@@ -34,7 +34,7 @@ SaaS multitenant de agendamento e gestão para estéticas. Produto: [`docs/PRD.m
 
 ## Como trabalhar um card
 1. Leia o card inteiro e a seção do PRD citada nele.
-2. Cards de 5 pontos ou mais: gere a spec com o spec-kit antes de codar.
+2. Cards de 5 pontos ou mais: gere a spec com o spec-kit antes de codar (`/speckit-specify`, `/speckit-clarify` se houver dúvida, `/speckit-plan`, `/speckit-tasks`). A pasta usa o número do card (`specs/040-login-por-tenant/`) e os princípios estão em `.specify/memory/constitution.md`.
 3. Escreva os testes primeiro (TDD), depois a implementação mínima.
 4. Branch `tipo/NUMERO-descricao` e commits em Conventional Commits.
 5. Abra o PR com `Card: #NUMERO` (não use `Closes`: o QA fecha o card depois de validar).

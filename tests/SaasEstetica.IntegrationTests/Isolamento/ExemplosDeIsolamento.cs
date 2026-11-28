@@ -1,3 +1,4 @@
+using SaasEstetica.Infrastructure.Identidade;
 using SaasEstetica.IntegrationTests.Persistencia;
 
 namespace SaasEstetica.IntegrationTests.Isolamento;
@@ -13,5 +14,21 @@ public static class ExemplosDeIsolamento
     public static IReadOnlyDictionary<Type, Func<IEnumerable<object>>> Todos { get; } = new Dictionary<Type, Func<IEnumerable<object>>>
     {
         [typeof(RegistroDoTenant)] = () => [new RegistroDoTenant("exemplo de isolamento")],
+        [typeof(Usuario)] = () => [UsuarioDeExemplo()],
+        [typeof(ClaimDoUsuario)] = () => ComUsuario(u => new ClaimDoUsuario { UserId = u.Id, ClaimType = "exemplo", ClaimValue = "1" }),
+        [typeof(LoginDoUsuario)] = () => ComUsuario(u => new LoginDoUsuario { UserId = u.Id, LoginProvider = "Exemplo", ProviderKey = Guid.NewGuid().ToString(), ProviderDisplayName = "Exemplo" }),
+        [typeof(TokenDoUsuario)] = () => ComUsuario(u => new TokenDoUsuario { UserId = u.Id, LoginProvider = "Exemplo", Name = "exemplo", Value = "1" }),
     };
+
+    private static Usuario UsuarioDeExemplo()
+    {
+        var email = $"{Guid.NewGuid():N}@isolamento.local";
+        return new Usuario(email) { NormalizedEmail = email.ToUpperInvariant(), NormalizedUserName = email.ToUpperInvariant() };
+    }
+
+    private static IEnumerable<object> ComUsuario(Func<Usuario, object> dependente)
+    {
+        var usuario = UsuarioDeExemplo();
+        return [usuario, dependente(usuario)];
+    }
 }

@@ -1,0 +1,21 @@
+@model SaasEstetica.Web.Models.Acesso.EntrarPeloEndereco
+@{
+    ViewData["Title"] = "Entrar no painel";
+    // O exemplo usa o endereço real do produto (Produto:UrlBase), sem o https://.
+    var exemplo = $"{System.Text.RegularExpressions.Regex.Replace(Produto.Value.UrlBase, "^https?://", "").TrimEnd('/')}/studio-bella";
+}
+<main id="conteudo" class="boas-vindas" tabindex="-1">
+    <p class="marca">@Produto.Value.Nome</p>
+    <h1>Entrar no painel</h1>
+
+    <form class="formulario" method="post" novalidate>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div class="campo">
+            <label asp-for="Endereco"></label>
+            <input asp-for="Endereco" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="Endereco-ajuda" />
+            <p id="Endereco-ajuda" class="campo__ajuda">É o final do link da página do seu espaço. Em @exemplo, o endereço é studio-bella.</p>
+            <span asp-validation-for="Endereco"></span>
+        </div>
+        <button type="submit" class="botao botao--primario">Continuar</button>
+    </form>
+</main>

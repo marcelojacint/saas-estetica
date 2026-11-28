@@ -12,10 +12,12 @@ updates:
       testes:
         patterns: ["xunit*", "NUnit*", "Microsoft.NET.Test.Sdk", "coverlet*", "Microsoft.Playwright*", "Testcontainers*"]
     ignore:
-      # O projeto fica no EF Core 10, LTS como o .NET 10. Trocar de versão maior pede ADR.
+      # O projeto fica no EF Core e no ASP.NET Core 10, LTS como o .NET 10. Trocar de versão maior pede ADR.
       - dependency-name: "Microsoft.EntityFrameworkCore*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "dotnet-ef"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.AspNetCore.*"
         update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "build(deps)"

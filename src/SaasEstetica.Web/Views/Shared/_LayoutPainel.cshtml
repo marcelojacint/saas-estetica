@@ -16,6 +16,7 @@
                 }
             </ul>
         </nav>
+        <partial name="_Sair" />
     </aside>
 
     <header class="painel__topo">
@@ -47,6 +48,7 @@
                 <li><a class="menu__item" href="@item.Url" aria-current="@(item.Id == ativo ? "page" : null)"><icone nome="@item.Id" /> @item.Texto</a></li>
             }
         </ul>
+        <partial name="_Sair" />
     </dialog>
 </div>
 

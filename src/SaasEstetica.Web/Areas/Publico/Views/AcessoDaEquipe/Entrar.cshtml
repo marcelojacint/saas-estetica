@@ -1,0 +1,31 @@
+@model SaasEstetica.Web.Models.Acesso.EntrarNoPainel
+@{
+    ViewData["Title"] = "Entrar no painel";
+}
+<h1>Entrar no painel</h1>
+
+<form class="formulario" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="resumo-de-erros"></div>
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <div class="campo">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" />
+        <span asp-validation-for="Email"></span>
+    </div>
+
+    <div class="campo">
+        <label asp-for="Senha"></label>
+        <input asp-for="Senha" type="password" autocomplete="current-password" />
+        <span asp-validation-for="Senha"></span>
+    </div>
+
+    <div class="campo campo--opcao">
+        <input asp-for="ManterConectada" />
+        <label asp-for="ManterConectada"></label>
+    </div>
+
+    <button type="submit" class="botao botao--marca">Entrar</button>
+</form>
+
+<p class="acesso__alternativa"><a asp-action="EsqueciASenha" asp-route-slug="@ViewContext.RouteData.Values["slug"]">Esqueci a senha</a></p>
