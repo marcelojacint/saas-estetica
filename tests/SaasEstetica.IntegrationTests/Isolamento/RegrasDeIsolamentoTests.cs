@@ -27,6 +27,13 @@ public class RegrasDeIsolamentoTests
 
     [Theory]
     [MemberData(nameof(Contextos))]
+    public void Toda_entidade_do_tenant_aponta_para_a_empresa(string contexto)
+    {
+        Assert.Empty(RegrasDeIsolamento.DoTenantSemChaveParaAEmpresa(Modelos.De(contexto)));
+    }
+
+    [Theory]
+    [MemberData(nameof(Contextos))]
     public void Indices_unicos_e_chaves_alternativas_comecam_por_TenantId(string contexto)
     {
         Assert.Empty(RegrasDeIsolamento.UnicosSemTenantNaFrente(Modelos.De(contexto)));
@@ -56,6 +63,12 @@ public class RegrasDeIsolamentoTests
     public void Pega_entidade_do_tenant_sem_o_filtro_de_tenant()
     {
         Assert.Equal([nameof(RegistroForaDoContextoDaAplicacao)], RegrasDeIsolamento.DoTenantSemFiltro(Modelos.De(Modelos.SemConvencao)));
+    }
+
+    [Fact]
+    public void Pega_entidade_do_tenant_sem_chave_para_a_empresa()
+    {
+        Assert.Equal([nameof(RegistroForaDoContextoDaAplicacao)], RegrasDeIsolamento.DoTenantSemChaveParaAEmpresa(Modelos.De(Modelos.SemConvencao)));
     }
 
     [Fact]

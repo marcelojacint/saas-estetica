@@ -7,10 +7,10 @@
 SET QUOTED_IDENTIFIER ON;
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Tenants WHERE Slug = 'studio-demonstracao')
-    INSERT INTO dbo.Tenants (Id, Slug, Nome, Status, Fuso, BancoDedicado, CriadoEm)
+    INSERT INTO dbo.Tenants (Id, Slug, Nome, Status, Fuso, CriadoEm)
     VALUES ('0192f0c3-0000-7000-8000-00000000de30', 'studio-demonstracao', N'Studio Demonstração',
             2, -- Ativo
-            'America/Sao_Paulo', NULL, TODATETIMEOFFSET(SYSUTCDATETIME(), 0));
+            'America/Sao_Paulo', TODATETIMEOFFSET(SYSUTCDATETIME(), 0));
 
 -- Conta da dona do Studio Demonstração (card E03-01), sem senha: nenhuma credencial fica no repositório.
 -- Na primeira vez, crie a senha em http://localhost:5189/studio-demonstracao/painel/esqueci-a-senha;

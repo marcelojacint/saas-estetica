@@ -3,7 +3,7 @@
 Sistema por assinatura para clínicas de estética, studios de beleza e profissionais autônomos organizarem agenda, clientes e serviços, com agendamento online pela própria cliente.
 
 - **Assinatura** com 1 profissional incluído e valor extra por profissional agendável
-- **Multitenant** em banco único, isolado por `TenantId`, com saída planejada para banco dedicado
+- **Multitenant** em banco único, isolado por `TenantId`: a empresa que assina é a raiz dos dados (ADR 0005)
 - **ASP.NET Core MVC (.NET 10)**, Clean Architecture e SQL Server
 
 ## Documentação

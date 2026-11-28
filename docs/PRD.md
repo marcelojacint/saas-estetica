@@ -16,7 +16,7 @@ Um sistema por assinatura para clínicas de estética, studios de beleza, esmalt
 
 O estabelecimento paga uma mensalidade que já inclui um profissional. Cada profissional a mais que atende pela agenda soma um valor extra à mensalidade.
 
-Todos os estabelecimentos ficam num único banco de dados, separados por um identificador de tenant (`TenantId`). Quando um cliente crescer muito ou exigir isolamento, os dados dele podem ser movidos para um banco próprio sem mudar o código.
+Todos os estabelecimentos ficam num único banco de dados, para gerar menos custo, separados por um identificador de tenant (`TenantId`). A empresa que assina é a raiz: funcionários e clientes pertencem a ela (ADR 0005).
 
 ## 2. Problema
 
@@ -98,7 +98,6 @@ Prioridade: **P0** = sem isso não lança · **P1** = necessário no MVP, pode v
 - Cadastro público do estabelecimento: nome, slug (`/studio-bella`), dados da dona, aceite dos termos e da política de privacidade.
 - Criação automática do tenant, do usuário dono e da assinatura em teste.
 - Painel da plataforma: lista de tenants, status (teste, ativo, restrito, suspenso, cancelado), plano e número de profissionais.
-- Catálogo de tenants com o campo de banco dedicado (ver 9.2).
 
 ### 6.2 Identidade e acesso (P0)
 - Login por e-mail e senha (ASP.NET Core Identity), recuperação de senha e confirmação de e-mail.
@@ -186,7 +185,6 @@ Prioridade: **P0** = sem isso não lança · **P1** = necessário no MVP, pode v
 - Estoque de produtos usados nos procedimentos.
 - Programa de fidelidade e vale-presente.
 - Multiunidade (rede ou franquia).
-- **Promoção de tenant para banco dedicado**, com ferramenta operacional (9.2).
 - PWA instalável para a equipe.
 
 ## 7. Jornadas principais
@@ -227,15 +225,14 @@ Detalhes em [arquitetura.md](arquitetura.md) e nos [ADRs](adr/).
 ### 9.1 Stack
 ASP.NET Core MVC em .NET 10, Clean Architecture (Domain, Application, Infrastructure, Web), Notification Pattern para validações de negócio, EF Core para escrita e consultas comuns, Dapper com stored procedures nos pontos críticos (reserva de horário e relatórios) e SQL Server.
 
-### 9.2 Multitenancy em banco único com saída para banco dedicado
+### 9.2 Multitenancy em banco único
 - Toda tabela de dados do estabelecimento tem `TenantId`. Tabelas globais (planos, catálogo de tenants) não têm.
 - **Três barreiras de isolamento**:
   1. filtro global do EF Core por `TenantId`;
   2. interceptador que preenche o `TenantId` no insert e bloqueia alteração ou gravação em outro tenant;
   3. **Row-Level Security do SQL Server** com `SESSION_CONTEXT('TenantId')`, que protege inclusive procedures e Dapper.
-- IDs são `Guid` gerados pela aplicação, únicos no mundo todo. Assim os dados de um tenant podem ser copiados para outro banco sem colisão nem renumeração.
-- O **catálogo de tenants** guarda, para cada tenant, qual banco usar. Vazio significa banco compartilhado. Preenchido, o sistema monta a conexão daquele tenant para o banco dedicado. A promoção é uma operação planejada: congelar escrita, copiar, validar, apontar e limpar.
-- Critérios para promover: volume de dados muito acima da média, consumo que prejudica os outros tenants ou contrato que exija isolamento.
+- IDs são `Guid` gerados pela aplicação, únicos no mundo todo. Assim os dados de um estabelecimento podem ser exportados (LGPD) ou restaurados de um backup sem colisão nem renumeração.
+- **Um único banco** para todos os estabelecimentos, sem banco dedicado (ADR 0005). A empresa (`Tenants`) é a raiz: toda tabela de dados do estabelecimento aponta para ela por chave estrangeira, e o banco recusa dado de empresa que não existe.
 
 ### 9.3 Resolução do tenant
 - Painel da equipe: o tenant vem da *claim* do usuário logado.
@@ -264,7 +261,7 @@ A reserva de horário passa por uma stored procedure transacional que trava a ag
 | **M1 — MVP Operação** | Estabelecimento, profissionais, serviços, clientes, agenda interna | Uma estética consegue trabalhar só com a agenda interna |
 | **M2 — MVP Online e Cobrança** | Página pública, portal da cliente, e-mails, assinatura e extra por profissional, LGPD, painel da plataforma | **Lançamento do piloto pago** |
 | **M3 — Fase 2 Retenção** | WhatsApp, sinal Pix, pacotes, anamnese e fotos, lista de espera, recursos | Diferencial competitivo |
-| **M4 — Fase 3 Escala** | Financeiro, comissões, estoque, fidelidade, multiunidade, banco dedicado | Atender redes maiores |
+| **M4 — Fase 3 Escala** | Financeiro, comissões, estoque, fidelidade, multiunidade, restauração por estabelecimento | Atender redes maiores |
 
 O backlog completo, com critérios de aceite, está em [`docs/backlog/backlog.yml`](backlog/backlog.yml) e vira cards no GitHub Projects (ver [fluxo de trabalho](fluxo-de-trabalho.md)).
 

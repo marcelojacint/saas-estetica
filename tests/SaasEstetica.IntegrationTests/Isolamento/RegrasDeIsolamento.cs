@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore.Metadata;
 using SaasEstetica.Domain;
+using SaasEstetica.Domain.Tenants;
 using SaasEstetica.Infrastructure.Persistencia;
 
 namespace SaasEstetica.IntegrationTests.Isolamento;
@@ -22,6 +23,16 @@ public static class RegrasDeIsolamento
     public static IEnumerable<string> DoTenantSemFiltro(IModel modelo) =>
         DoTenant(modelo)
             .Where(t => t.BaseType is null && t.FindDeclaredQueryFilter(SaasEsteticaDbContext.FiltroDoTenant) is null)
+            .Select(t => t.ClrType.Name);
+
+    /// <summary>
+    /// Entidade do tenant sem chave estrangeira de TenantId para a empresa (Tenants): o banco aceitaria dado de
+    /// empresa que não existe (ADR 0005). Tipos derivados herdam a chave da raiz.
+    /// </summary>
+    public static IEnumerable<string> DoTenantSemChaveParaAEmpresa(IModel modelo) =>
+        DoTenant(modelo)
+            .Where(t => t.BaseType is null && !t.GetForeignKeys().Any(fk =>
+                fk.PrincipalEntityType.ClrType == typeof(Tenant) && fk.Properties is [{ Name: TenantId }]))
             .Select(t => t.ClrType.Name);
 
     /// <summary>

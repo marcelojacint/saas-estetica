@@ -46,22 +46,30 @@ public class SaasEsteticaDbContext : IdentityUserContext<Usuario, Guid, ClaimDoU
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SaasEsteticaDbContext).Assembly);
 
-        // Primeira barreira de isolamento: toda entidade ITenantOwned só enxerga o tenant atual.
-        // Fica por último para pegar tudo o que já está no modelo (contextos derivados registram antes de chamar a base).
+        // Toda entidade ITenantOwned: só enxerga o tenant atual (primeira barreira de isolamento) e aponta para a
+        // empresa por chave estrangeira (banco único, ADR 0005). Fica por último para pegar tudo o que já está no
+        // modelo (contextos derivados registram antes de chamar a base).
         var doTenant = modelBuilder.Model.GetEntityTypes()
             .Where(t => t.BaseType is null && t.ClrType.IsAssignableTo(typeof(ITenantOwned)))
             .Select(t => t.ClrType)
             .ToList();
         foreach (var tipo in doTenant)
-            AplicarFiltroDoTenantMetodo.MakeGenericMethod(tipo).Invoke(this, [modelBuilder]);
+            ConfigurarDoTenantMetodo.MakeGenericMethod(tipo).Invoke(this, [modelBuilder]);
     }
 
-    private static readonly System.Reflection.MethodInfo AplicarFiltroDoTenantMetodo =
-        typeof(SaasEsteticaDbContext).GetMethod(nameof(AplicarFiltroDoTenant), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+    private static readonly System.Reflection.MethodInfo ConfigurarDoTenantMetodo =
+        typeof(SaasEsteticaDbContext).GetMethod(nameof(ConfigurarDoTenant), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
 
-    private void AplicarFiltroDoTenant<TEntidade>(ModelBuilder modelBuilder)
-        where TEntidade : class, ITenantOwned =>
-        modelBuilder.Entity<TEntidade>().HasQueryFilter(FiltroDoTenant, e => e.TenantId == TenantIdDoFiltro);
+    private void ConfigurarDoTenant<TEntidade>(ModelBuilder modelBuilder)
+        where TEntidade : class, ITenantOwned
+    {
+        var entidade = modelBuilder.Entity<TEntidade>();
+        entidade.HasQueryFilter(FiltroDoTenant, e => e.TenantId == TenantIdDoFiltro);
+
+        // Sem exclusão em cascata: apagar uma empresa com dados é recusado; a saída de uma empresa passa pela
+        // política de retenção (PRD, seção 5.4), não por um DELETE.
+        entidade.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
         configurationBuilder.Conventions.Add(_ => new IdGeradoNaAplicacao());

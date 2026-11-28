@@ -1,8 +1,9 @@
 namespace SaasEstetica.Domain.Tenants;
 
 /// <summary>
-/// Um estabelecimento no catálogo de tenants. O catálogo é global: não tem TenantId, fica sempre no
-/// banco principal e não passa pelo filtro de tenant nem pela RLS (docs/arquitetura.md, seção 3.2).
+/// Um estabelecimento (a empresa que assina) no catálogo de tenants. O catálogo é global: não tem TenantId e
+/// não passa pelo filtro de tenant nem pela RLS. Todos os dados do estabelecimento ficam no mesmo banco e
+/// apontam para ele por chave estrangeira (ADR 0005).
 /// </summary>
 public sealed class Tenant : Entidade
 {
@@ -24,7 +25,4 @@ public sealed class Tenant : Entidade
 
     /// <summary>Fuso IANA usado para mostrar as datas, que o banco guarda em UTC.</summary>
     public string Fuso { get; private set; }
-
-    /// <summary>Nome do segredo com a connection string do banco próprio. Vazio: banco compartilhado (ADR 0002).</summary>
-    public string? BancoDedicado { get; private set; }
 }
