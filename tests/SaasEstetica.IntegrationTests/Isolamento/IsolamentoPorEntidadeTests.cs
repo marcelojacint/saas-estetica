@@ -62,14 +62,16 @@ public class IsolamentoPorEntidadeTests(SqlServerFixture sqlServer) : IAsyncLife
         var tipo = RegrasDeIsolamento.DoTenant(Modelos.De(Modelos.DeTeste)).Single(t => t.ClrType.Name == entidade).ClrType;
         Assert.True(ExemplosDeIsolamento.Todos.TryGetValue(tipo, out var exemplo), $"Cadastre um exemplo de {entidade} em ExemplosDeIsolamento.");
 
-        foreach (var tenant in new[] { _tenantA, _tenantB })
-        {
-            await using var contexto = Contexto(tenant);
-            contexto.AddRange(exemplo());
-            await contexto.SaveChangesAsync();
-        }
-
+        await Gravar(_tenantA, exemplo());
+        await Gravar(_tenantB, exemplo());
         return tipo;
+    }
+
+    private async Task Gravar(Guid tenant, IEnumerable<object> entidades)
+    {
+        await using var contexto = Contexto(tenant);
+        contexto.AddRange(entidades);
+        await contexto.SaveChangesAsync();
     }
 
     // O EnsureCreated não roda as migrations: a RLS entra com os mesmos scripts delas.
