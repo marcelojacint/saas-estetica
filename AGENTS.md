@@ -16,7 +16,8 @@ SaaS multitenant de agendamento e gestão para estéticas. Produto: [`docs/PRD.m
    - Toda entidade de dados de estabelecimento implementa `ITenantOwned` e tem `TenantId`.
    - Nunca use `IgnoreQueryFilters()` fora da área `Plataforma`. Lá, ignore só o filtro de tenant (`IgnoreQueryFilters([SaasEsteticaDbContext.FiltroDoTenant])`), em código dentro de uma pasta `Plataforma`; um teste de arquitetura confere.
    - Índices e chaves únicas começam por `TenantId`.
-   - Tabela nova entra na política de Row-Level Security (`database/seguranca/`).
+   - Tabela nova entra na política de Row-Level Security: a migration que cria a tabela termina com `EXEC seguranca.sp_AtualizarPoliticaTenant` (teste confere; ver `database/README.md`).
+   - SQL manual e Dapper usam a conexão do `DbContext`, que leva o tenant para a sessão do banco.
    - Toda entidade nova precisa passar no teste de isolamento (`tests/SaasEstetica.IntegrationTests/Isolamento`).
 2. **Dependências entre camadas**: o Domain não referencia nada; a Application só conhece interfaces; a Web não acessa `DbContext` direto.
 3. **Notification Pattern**: regra de negócio violada vira `Notificacao` no `Resultado`, não exceção. Exceção só para falha de infraestrutura ou violação de segurança.
