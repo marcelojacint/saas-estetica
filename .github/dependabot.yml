@@ -19,6 +19,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "Microsoft.AspNetCore.*"
         update-types: ["version-update:semver-major"]
+      # MailKit 5 mudou a API de envio (SmtpClient.SendAsync) e quebra o build. A migração fica para o card do
+      # envio de e-mail em fila (E11-01, #82), que já vai mexer nesse código.
+      - dependency-name: "MailKit"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "build(deps)"
 
