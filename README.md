@@ -52,12 +52,24 @@ Para HTTPS, use `--launch-profile https` (https://localhost:7014) e gere o certi
 
 | Serviço | Endereço | Uso |
 |---|---|---|
-| SQL Server 2022 (Developer) | `127.0.0.1,1433`, usuário `sa`, senha `Dev_SaasEstetica2026` | Banco `SaasEstetica`, criado pelas migrations a partir do card E01-04 |
+| SQL Server 2022 (Developer) | `127.0.0.1,1433`, usuário `sa`, senha `Dev_SaasEstetica2026` | Banco `SaasEstetica`, criado pelas migrations |
 | Mailpit | SMTP em `127.0.0.1:1025`, caixa de entrada em http://localhost:8025 | Guarda os e-mails que o app envia em desenvolvimento, sem entregar a ninguém |
 
 Os endereços e a senha já estão no `appsettings.Development.json`. A senha só vale para esse container (AGENTS.md, regra 6).
 
 `docker compose down` para os serviços e mantém os dados. `docker compose down -v` apaga também o volume do banco, para começar do zero.
+
+### Banco e migrations
+
+As migrations ficam em `src/SaasEstetica.Infrastructure/Persistencia/Migrations`. O `dotnet ef` é ferramenta local do repositório (`.config/dotnet-tools.json`), na mesma versão do EF Core:
+
+```bash
+dotnet tool restore    # uma vez por clone
+dotnet ef database update --project src/SaasEstetica.Infrastructure --startup-project src/SaasEstetica.Web
+dotnet ef migrations add NomeDaMudanca --project src/SaasEstetica.Infrastructure --startup-project src/SaasEstetica.Web --output-dir Persistencia/Migrations
+```
+
+O `database update` cria o banco `SaasEstetica` no SQL Server do compose e aplica o que faltar. Procedures e scripts de segurança seguem as regras de [`database/README.md`](database/README.md). O CI gera o script idempotente das migrations e publica como artefato `script-migrations`.
 
 ### Regras do build
 

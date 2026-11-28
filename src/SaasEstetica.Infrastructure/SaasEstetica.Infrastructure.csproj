@@ -5,4 +5,13 @@
     <ProjectReference Include="..\SaasEstetica.Domain\SaasEstetica.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Scripts de database/ embutidos no assembly para as migrations aplicarem (ScriptSql.Ler). -->
+    <EmbeddedResource Include="..\..\database\**\*.sql" LogicalName="database/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

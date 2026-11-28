@@ -5,4 +5,9 @@
     <ProjectReference Include="..\SaasEstetica.Infrastructure\SaasEstetica.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Só para o dotnet ef (migrations), que exige o pacote no projeto de inicialização. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
 </Project>
