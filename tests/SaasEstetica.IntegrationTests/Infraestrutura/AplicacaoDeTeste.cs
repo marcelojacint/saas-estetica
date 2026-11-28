@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +17,7 @@ using SaasEstetica.Application.Tenancy;
 using SaasEstetica.Domain.Tenants;
 using SaasEstetica.Infrastructure.Identidade;
 using SaasEstetica.Infrastructure.Persistencia;
+using SaasEstetica.Web.Autorizacao;
 using SaasEstetica.Web.Tenancy;
 
 namespace SaasEstetica.IntegrationTests.Infraestrutura;
@@ -78,12 +80,12 @@ public sealed class AplicacaoDeTeste(string banco, Action<IServiceCollection>? a
         CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
 
     /// <summary>Cria uma conta da equipe no tenant, com a senha informada, pelo UserManager da aplicação.</summary>
-    public async Task<IdentityResult> CriarUsuario(Tenant tenant, string email, string senha)
+    public async Task<IdentityResult> CriarUsuario(Tenant tenant, string email, string senha, Papel papel = Papel.Dono)
     {
         using var escopo = Services.CreateScope();
         escopo.ServiceProvider.GetRequiredService<TenantDaRequisicao>()
             .Definir(new TenantAtual(tenant.Id, tenant.Slug, tenant.Nome, tenant.Status, tenant.Fuso));
-        return await escopo.ServiceProvider.GetRequiredService<UserManager<Usuario>>().CreateAsync(new Usuario(email), senha);
+        return await escopo.ServiceProvider.GetRequiredService<UserManager<Usuario>>().CreateAsync(new Usuario(email, papel), senha);
     }
 
     /// <summary>Cliente que se apresenta como alguém logado no tenant informado.</summary>
@@ -125,6 +127,24 @@ public sealed class TenantNoPainelController(ITenantContext tenant, IAcessoDaPla
         acesso.Habilitar("teste de integração");
         return tenant.AcessoDaPlataforma ? "acesso habilitado" : "acesso desligado";
     }
+}
+
+/// <summary>Páginas protegidas por políticas, para os testes de permissão com login de verdade.</summary>
+[Area(AreasDoSite.Painel)]
+[Route("painel/teste/permissoes")]
+public sealed class PermissoesNoPainelController : Controller
+{
+    [HttpGet("assinatura")]
+    [Authorize(Policy = Politicas.PodeGerenciarAssinatura)]
+    public string Assinatura() => "assinatura";
+
+    [HttpGet("agenda-de-todos")]
+    [Authorize(Policy = Politicas.PodeVerTodaAgenda)]
+    public string AgendaDeTodos() => "agenda de todos";
+
+    [HttpGet("minha-agenda")]
+    [Authorize(Policy = Politicas.PodeVerPropriaAgenda)]
+    public string MinhaAgenda() => "minha agenda";
 }
 
 [Area(AreasDoSite.Plataforma)]

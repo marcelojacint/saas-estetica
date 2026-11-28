@@ -12,7 +12,7 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Tenants WHERE Slug = 'studio-demonstracao')
             2, -- Ativo
             'America/Sao_Paulo', TODATETIMEOFFSET(SYSUTCDATETIME(), 0));
 
--- Conta da dona do Studio Demonstração (card E03-01), sem senha: nenhuma credencial fica no repositório.
+-- Conta da dona do Studio Demonstração (cards E03-01 e E03-02, papel Dono), sem senha: nenhuma credencial fica no repositório.
 -- Na primeira vez, crie a senha em http://localhost:5189/studio-demonstracao/painel/esqueci-a-senha;
 -- o link chega no Mailpit (http://localhost:8025).
 -- Usuarios tem Row-Level Security: o insert só passa com o tenant na sessão.
@@ -21,8 +21,9 @@ EXEC sp_set_session_context @key = N'TenantId', @value = '0192f0c3-0000-7000-800
 IF NOT EXISTS (SELECT 1 FROM dbo.Usuarios WHERE NormalizedEmail = 'DONA@DEMONSTRACAO.LOCAL')
     INSERT INTO dbo.Usuarios (Id, TenantId, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,
                               PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed,
-                              TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount)
+                              TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount, Papel)
     VALUES ('0192f0c3-0000-7000-8000-00000000d0a1', '0192f0c3-0000-7000-8000-00000000de30',
             'dona@demonstracao.local', 'DONA@DEMONSTRACAO.LOCAL', 'dona@demonstracao.local', 'DONA@DEMONSTRACAO.LOCAL', 1,
             NULL, REPLACE(CONVERT(varchar(36), NEWID()), '-', ''), CONVERT(varchar(36), NEWID()), NULL, 0,
-            0, NULL, 1, 0);
+            0, NULL, 1, 0,
+            1); -- Papel: Dono

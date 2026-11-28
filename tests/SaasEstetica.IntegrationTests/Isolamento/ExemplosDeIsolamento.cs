@@ -1,3 +1,4 @@
+using SaasEstetica.Application.Acesso;
 using SaasEstetica.Infrastructure.Identidade;
 using SaasEstetica.IntegrationTests.Persistencia;
 
@@ -23,7 +24,7 @@ public static class ExemplosDeIsolamento
     private static Usuario UsuarioDeExemplo()
     {
         var email = $"{Guid.NewGuid():N}@isolamento.local";
-        return new Usuario(email) { NormalizedEmail = email.ToUpperInvariant(), NormalizedUserName = email.ToUpperInvariant() };
+        return new Usuario(email, Papel.Dono) { NormalizedEmail = email.ToUpperInvariant(), NormalizedUserName = email.ToUpperInvariant() };
     }
 
     private static IEnumerable<object> ComUsuario(Func<Usuario, object> dependente)

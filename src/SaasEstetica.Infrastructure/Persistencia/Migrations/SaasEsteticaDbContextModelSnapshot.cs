@@ -173,6 +173,9 @@ namespace SaasEstetica.Infrastructure.Persistencia.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<byte>("Papel")
+                        .HasColumnType("tinyint");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
 
