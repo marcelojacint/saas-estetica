@@ -22,7 +22,7 @@ SaaS multitenant de agendamento e gestão para estéticas. Produto: [`docs/PRD.m
 3. **Notification Pattern**: regra de negócio violada vira `Notificacao` no `Resultado`, não exceção. Exceção só para falha de infraestrutura ou violação de segurança.
 4. **Datas** em `DateTimeOffset` UTC no banco; conversão para o fuso do tenant só na apresentação.
 5. **IDs** `Guid` gerados na aplicação (`Guid.CreateVersion7()`).
-6. **Segredos e dados pessoais** nunca no código, nos logs ou nas mensagens de commit.
+6. **Segredos e dados pessoais** nunca no código, nos logs ou nas mensagens de commit. A exceção é a senha do SQL Server local (`compose.yaml` e `appsettings.Development.json`): ela só vale para o container de desenvolvimento, que escuta em 127.0.0.1, e não pode ser usada em nenhum outro ambiente.
 7. **Reserva de horário** passa sempre por `sp_ReservarHorario` (concorrência).
 
 ## Convenções
@@ -41,7 +41,7 @@ SaaS multitenant de agendamento e gestão para estéticas. Produto: [`docs/PRD.m
 
 ## Comandos
 ```bash
-docker compose up -d                                  # SQL Server + Mailpit (card E01-03)
+docker compose up -d --wait                           # SQL Server + Mailpit (e-mails em http://localhost:8025)
 dotnet build SaasEstetica.slnx
 dotnet test SaasEstetica.slnx --filter "Category!=E2E"
 dotnet run --project src/SaasEstetica.Web

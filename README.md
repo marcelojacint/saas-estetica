@@ -35,17 +35,29 @@ Pré-requisitos:
 
 - [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0). O `global.json` pede a 10.0.100 ou mais nova da linha 10.0.
 - Git.
-- Docker. Ainda não é usado; entra no card E01-03 (SQL Server e Mailpit) e nos testes de integração com Testcontainers.
+- Docker, para o SQL Server e o Mailpit de desenvolvimento e, mais adiante, para os testes de integração com Testcontainers.
 
 ```bash
 git clone https://github.com/marcelojacint/saas-estetica.git
 cd saas-estetica
+docker compose up -d --wait                             # SQL Server 2022 e Mailpit
 dotnet build SaasEstetica.slnx                          # restaura os pacotes e compila
 dotnet test SaasEstetica.slnx --filter "Category!=E2E"  # os mesmos testes do CI
 dotnet run --project src/SaasEstetica.Web               # abre em http://localhost:5189
 ```
 
 Para HTTPS, use `--launch-profile https` (https://localhost:7014) e gere o certificado de desenvolvimento com `dotnet dev-certs https --trust`.
+
+### Serviços locais
+
+| Serviço | Endereço | Uso |
+|---|---|---|
+| SQL Server 2022 (Developer) | `127.0.0.1,1433`, usuário `sa`, senha `Dev_SaasEstetica2026` | Banco `SaasEstetica`, criado pelas migrations a partir do card E01-04 |
+| Mailpit | SMTP em `127.0.0.1:1025`, caixa de entrada em http://localhost:8025 | Guarda os e-mails que o app envia em desenvolvimento, sem entregar a ninguém |
+
+Os endereços e a senha já estão no `appsettings.Development.json`. A senha só vale para esse container (AGENTS.md, regra 6).
+
+`docker compose down` para os serviços e mantém os dados. `docker compose down -v` apaga também o volume do banco, para começar do zero.
 
 ### Regras do build
 
