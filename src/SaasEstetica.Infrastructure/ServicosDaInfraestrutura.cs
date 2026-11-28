@@ -38,7 +38,7 @@ public static class ServicosDaInfraestrutura
     {
         options
             .UseSqlServer(connectionString)
-            .AddInterceptors(new AuditoriaInterceptor(relogio), new DatasEmUtcInterceptor());
+            .AddInterceptors(new AuditoriaInterceptor(relogio), new DatasEmUtcInterceptor(), new TenantInterceptor());
         return options;
     }
 }

@@ -93,8 +93,8 @@ O catálogo fica sempre no banco principal. Um `ITenantConnectionResolver` lê `
 
 ### 3.3 Barreiras de isolamento
 
-1. **Filtro global do EF Core**: toda entidade que implementa `ITenantOwned` recebe `HasQueryFilter(e => e.TenantId == _tenant.TenantId)`, aplicado por convenção no `OnModelCreating`. `IgnoreQueryFilters()` só pode ser usado na área Plataforma (regra de revisão e analisador).
-2. **Interceptador de gravação** (`SaveChangesInterceptor`): preenche `TenantId` em inserts e lança exceção se uma entidade alterada ou excluída pertencer a outro tenant, ou se alguém tentar trocar o `TenantId`.
+1. **Filtro global do EF Core**: toda entidade que implementa `ITenantOwned` recebe o filtro de consulta nomeado `"Tenant"` (`SaasEsteticaDbContext.FiltroDoTenant`), aplicado por convenção no fim do `OnModelCreating`. Sem tenant na requisição, a consulta não devolve nada. O filtro vale também para `ExecuteUpdate` e `ExecuteDelete`. Só código da Plataforma pode ignorá-lo, e só ele: `IgnoreQueryFilters([SaasEsteticaDbContext.FiltroDoTenant])`, em pastas chamadas `Plataforma`. O teste de arquitetura `Filtro_de_tenant_so_e_ignorado_em_codigo_da_Plataforma` falha se aparecer em outro lugar.
+2. **Interceptador de gravação** (`TenantInterceptor`): preenche `TenantId` em inserts e recusa gravar sem tenant, em outro tenant ou trocando o `TenantId`. A recusa vira `ViolacaoDeIsolamentoException` e um log de erro na categoria `SaasEstetica.Seguranca` (evento 1001), só com ids. `ExecuteUpdate` e `ExecuteDelete` não passam pelo interceptador; ali valem o filtro e a RLS.
 3. **Row-Level Security no SQL Server**: um `DbConnectionInterceptor` executa `sp_set_session_context @key = N'TenantId', @value = @id, @read_only = 1` ao abrir a conexão. Uma política de segurança filtra e bloqueia linhas de outro tenant. Isso protege também Dapper, procedures e qualquer SQL manual.
 
 ```sql
